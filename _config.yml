@@ -151,6 +151,9 @@ collections:
     output: true
   projects:
     output: true
+  thoughts:
+    output: true
+    permalink: /thoughts/:title/
 
 # -----------------------------------------------------------------------------
 # Jekyll settings
@@ -221,6 +224,13 @@ defaults:
   - scope:
       path: "assets"
     values:
+      sitemap: false
+  - scope:
+      path: ""
+      type: thoughts
+    values:
+      layout: post
+      related_posts: false
       sitemap: false
 
 sass:

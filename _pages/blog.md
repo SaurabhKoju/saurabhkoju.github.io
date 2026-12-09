@@ -193,4 +193,8 @@ pagination:
 {% include pagination.liquid %}
 {% endif %}
 
+<div class="thoughts-section">
+  <p><a href="{{ '/thoughts/' | relative_url }}">thoughts</a> &mdash; more personal notes &amp; reflections</p>
+</div>
+
 </div>
