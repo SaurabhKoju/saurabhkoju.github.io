@@ -85,10 +85,10 @@ d-article {
     grid-row: auto / span 4;
     justify-self: end;
     margin-top: 0em;
-    padding-left: 2em;
-    padding-right: 3em;
+    padding-left: 1em;
+    padding-right: 2em;
     border-right: 1px solid var(--global-divider-color);
-    width: calc(max(70%, 300px));
+    width: calc(max(70%, 240px));
     margin-right: 0px;
     position: sticky;
     top: 85px;
@@ -194,6 +194,63 @@ d-appendix {
   d-article mjx-container {
     overflow-x: auto;
     white-space: nowrap;
+  }
+}
+
+/* Wider distill text column (reduces left/right margins on larger viewports) */
+@media (min-width: 768px) {
+  .post.distill {
+    d-title,
+    d-byline,
+    d-article,
+    d-appendix,
+    d-footnote-list,
+    d-citation-list {
+      grid-template-columns: [screen-start] 1fr [page-start kicker-start middle-start text-start] repeat(8, 60px) [kicker-end text-end gutter-start] 40px [middle-end] 40px [page-end gutter-end] 1fr [screen-end] !important;
+      grid-column-gap: 16px !important;
+    }
+  }
+}
+
+@media (min-width: 1000px) {
+  .post.distill {
+    d-title,
+    d-byline,
+    d-article,
+    d-appendix,
+    d-footnote-list,
+    d-citation-list {
+      grid-template-columns: [screen-start] 1fr [page-start kicker-start] 40px [middle-start] 40px [text-start kicker-end] repeat(8, 70px) [text-end gutter-start] 40px [middle-end] 40px [page-end gutter-end] 1fr [screen-end] !important;
+      grid-column-gap: 16px !important;
+    }
+  }
+}
+
+@media (min-width: 1180px) {
+  .post.distill {
+    d-title,
+    d-byline,
+    d-article,
+    d-appendix,
+    d-footnote-list,
+    d-citation-list {
+      grid-template-columns: [screen-start] 1fr [page-start kicker-start] 40px [middle-start] 40px [text-start kicker-end] repeat(8, 85px) [text-end gutter-start] 40px [middle-end] 40px [page-end gutter-end] 1fr [screen-end] !important;
+      grid-column-gap: 24px !important;
+    }
+  }
+}
+
+@media (min-width: 1500px) {
+  .post.distill {
+    d-title,
+    d-byline,
+    d-article,
+    d-appendix,
+    d-footnote-list,
+    d-citation-list {
+      grid-template-columns: [screen-start] 1fr [page-start kicker-start] 40px [middle-start] 40px [text-start kicker-end] repeat(8, 92px) [text-end gutter-start] 40px [middle-end] 40px [page-end gutter-end] 1fr [screen-end] !important;
+      grid-column-gap: 24px !important;
+    }
   }
 }
 
