@@ -23,7 +23,18 @@ ninja.data = [{
           handler: () => {
             window.location.href = "/assets/pdf/CV.pdf";
           },
-        },{id: "post-quaternions",
+        },{id: "post-bregman-divergence",
+        
+          title: "Bregman Divergence",
+        
+        description: "A brief look at a powerful tool",
+        section: "Posts",
+        handler: () => {
+          
+            window.location.href = "/blog/2026/bregman/";
+          
+        },
+      },{id: "post-quaternions",
         
           title: "Quaternions",
         
