@@ -6,4 +6,261 @@
             }
             gtag('js', new Date());
             gtag('config', gaId);
-          })();</script><link rel="stylesheet" href="/_astro/_slug_.t7InPSpd.css"></head> <body> <header class="site-header"> <div class="container container--reading"> <nav class="site-nav" aria-label="Main navigation"> <a href="/" class="site-brand"> Saurabh Koju </a> <ul class="nav-links"> <li> <a href="/"> Home </a> </li><li> <a href="/blog/"> Blog </a> </li> </ul> </nav> </div> </header> <main> <div class="container container--reading">  <header class="page-header"> <a href="/blog/" class="page-back">&larr; Blog</a> <h1 class="page-title">Thoughts</h1> <p class="page-subtitle">Personal notes and reflections.</p> </header> <ul class="blog-archive"> <li class="blog-archive-item"> <h2> <a href="/thoughts/humility/">Humility</a> </h2> <p class="blog-archive-desc">Epistemic, experiential, and existential humility</p> <div class="blog-archive-meta"> <span>December 9, 2026</span> </div> </li> </ul> </div> </main> <footer class="site-footer"> <div class="container container--reading"> <div class="footer-inner"> <span>&copy; 2026 Saurabh Koju</span> <div class="footer-links"> <a href="/feed.xml">RSS</a> <a href="mailto:kojusaurabh@gmail.com">Email</a> </div> </div> </div> </footer> </body></html>
+          })();</script><link rel="stylesheet" href="/_astro/_slug_.DMpZAN7S.css"></head> <body> <header class="site-header"> <div class="container container--reading"> <nav class="site-nav" aria-label="Main navigation"> <a href="/" class="site-brand"> Saurabh Koju </a> <ul class="nav-links"> <li> <a href="/"> Home </a> </li><li> <a href="/blog/"> Blog </a> </li> </ul> </nav> </div> </header> <main> <div class="container container--reading">  <header class="page-header"> <a href="/blog/" class="page-back">&larr; Blog</a> <h1 class="page-title">Thoughts</h1> <p class="page-subtitle">Personal notes and reflections.</p> </header> <ul class="blog-archive"> <li class="blog-archive-item"> <h2> <a href="/thoughts/humility/">Humility</a> </h2> <p class="blog-archive-desc">Epistemic, experiential, and existential humility</p> <div class="blog-archive-meta"> <span>December 9, 2026</span> </div> </li> </ul> </div> </main> <footer class="site-footer"> <div class="container container--reading"> <div class="footer-inner"> <span>&copy; 2026 Saurabh Koju</span> <div class="footer-links"> <a href="/feed.xml">RSS</a> <a href="mailto:kojusaurabh@gmail.com">Email</a> </div> </div> </div> </footer> <div id="post-hover-preview" class="hover-preview" role="tooltip" aria-hidden="true" hidden> <div class="hover-preview-meta" id="hp-meta"></div> <div class="hover-preview-title" id="hp-title"></div> <div class="hover-preview-body" id="hp-body"></div> <div class="hover-preview-sections" id="hp-sections" hidden></div> </div> <script>
+  (function () {
+    // Only enable hover previews on pointer devices with true hover
+    if (
+      !window.matchMedia ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    const card = document.getElementById('post-hover-preview');
+    const metaEl = document.getElementById('hp-meta');
+    const titleEl = document.getElementById('hp-title');
+    const bodyEl = document.getElementById('hp-body');
+    const sectionsEl = document.getElementById('hp-sections');
+    if (!card || !metaEl || !titleEl || !bodyEl || !sectionsEl) return;
+
+    const POST_PATH_RE = /^\/(?:blog\/\d{4}\/[^/]+|thoughts\/[^/]+)\/?$/;
+    const cache = new Map();
+
+    let activeLink = null;
+    let showTimer = null;
+    let hideTimer = null;
+
+    function normalizeHref(anchor) {
+      try {
+        const url = new URL(anchor.href, window.location.origin);
+        if (url.origin !== window.location.origin) return null;
+        if (!POST_PATH_RE.test(url.pathname)) return null;
+        // Skip previewing the exact page we're already reading
+        const cur = window.location.pathname.replace(/\/+$/, '');
+        const target = url.pathname.replace(/\/+$/, '');
+        if (cur === target) return null;
+        return url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+      } catch {
+        return null;
+      }
+    }
+
+    async function fetchPreviewData(pathname) {
+      if (cache.has(pathname)) return cache.get(pathname);
+
+      const promise = fetch(pathname)
+        .then((res) => {
+          if (!res.ok) throw new Error('Fetch failed');
+          return res.text();
+        })
+        .then((html) => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const title =
+            (doc.querySelector('.page-title') &&
+              doc.querySelector('.page-title').textContent.trim()) ||
+            '';
+          const subtitle =
+            (doc.querySelector('.page-subtitle') &&
+              doc.querySelector('.page-subtitle').textContent.trim()) ||
+            '';
+          const metaNode = doc.querySelector('.page-meta');
+          const metaSpans = metaNode
+            ? Array.from(metaNode.querySelectorAll('time, span:not(.blog-tag)'))
+                .map((n) => n.textContent.trim())
+                .filter(Boolean)
+            : [];
+          const metaText = metaSpans.join(' ');
+
+          const prose = doc.querySelector('.prose');
+          const isThought = Boolean(
+            prose && prose.classList.contains('prose--thought')
+          );
+
+          // Collect the opening paragraph and (if right after it) a key display equation
+          const snippetNodes = [];
+          let textChars = 0;
+          if (prose) {
+            for (const child of Array.from(prose.children)) {
+              if (snippetNodes.length >= 2 && textChars >= 90) break;
+              if (snippetNodes.length >= 3) break;
+              const tag = child.tagName;
+              if (tag === 'P') {
+                snippetNodes.push(child.cloneNode(true));
+                textChars += (child.textContent || '').trim().length;
+              } else if (
+                snippetNodes.length >= 1 &&
+                child.classList &&
+                child.classList.contains('katex-display')
+              ) {
+                snippetNodes.push(child.cloneNode(true));
+                break;
+              } else if (tag === 'H2') {
+                if (snippetNodes.length > 0 && textChars >= 90) break;
+                const h = document.createElement('p');
+                h.className = 'hover-preview-subhead';
+                h.textContent = (child.textContent || '').trim();
+                snippetNodes.push(h);
+              }
+            }
+          }
+
+          const sections = prose
+            ? Array.from(prose.querySelectorAll('h2'))
+                .map((h) => h.textContent.trim())
+                .filter(Boolean)
+                .slice(0, 4)
+            : [];
+
+          const parsed = {
+            title,
+            subtitle,
+            metaText,
+            isThought,
+            snippetNodes,
+            sections,
+          };
+          cache.set(pathname, parsed);
+          return parsed;
+        })
+        .catch(() => {
+          cache.delete(pathname);
+          return null;
+        });
+
+      cache.set(pathname, promise);
+      return promise;
+    }
+
+    function positionCard(anchor) {
+      const rect = anchor.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const margin = 14;
+
+      card.style.left = '0px';
+      card.style.top = '0px';
+      const cardRect = card.getBoundingClientRect();
+      const cardW = cardRect.width || 360;
+      const cardH = cardRect.height || 200;
+
+      // Align horizontally with link, clamped inside viewport
+      let left = rect.left;
+      if (left + cardW > vw - margin) {
+        left = Math.max(margin, vw - margin - cardW);
+      }
+      if (left < margin) left = margin;
+
+      // Prefer below link; flip above if insufficient room below
+      let top = rect.bottom + 10;
+      if (top + cardH > vh - margin && rect.top - 10 - cardH >= margin) {
+        top = rect.top - 10 - cardH;
+      } else if (top + cardH > vh - margin) {
+        top = Math.max(margin, vh - margin - cardH);
+      }
+
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(top)}px`;
+    }
+
+    async function showForLink(anchor, pathname) {
+      const data = await fetchPreviewData(pathname);
+      if (!data || !data.title || activeLink !== anchor) return;
+
+      metaEl.textContent = data.metaText || '';
+      titleEl.textContent = data.title;
+
+      bodyEl.textContent = '';
+      bodyEl.classList.toggle('hover-preview-body--thought', data.isThought);
+
+      if (data.snippetNodes.length > 0) {
+        data.snippetNodes.forEach((n) => {
+          bodyEl.appendChild(n.cloneNode(true));
+        });
+      } else if (data.subtitle) {
+        const p = document.createElement('p');
+        p.textContent = data.subtitle;
+        bodyEl.appendChild(p);
+      }
+
+      if (data.sections.length > 0) {
+        sectionsEl.textContent = '';
+        data.sections.forEach((sec) => {
+          const chip = document.createElement('span');
+          chip.className = 'hover-preview-chip';
+          chip.textContent = sec;
+          sectionsEl.appendChild(chip);
+        });
+        sectionsEl.hidden = false;
+      } else {
+        sectionsEl.hidden = true;
+      }
+
+      card.hidden = false;
+      card.setAttribute('aria-hidden', 'false');
+      positionCard(anchor);
+      requestAnimationFrame(() => {
+        card.classList.add('is-visible');
+      });
+    }
+
+    function hideCard() {
+      clearTimeout(showTimer);
+      activeLink = null;
+      card.classList.remove('is-visible');
+      card.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        if (!card.classList.contains('is-visible')) {
+          card.hidden = true;
+        }
+      }, 150);
+    }
+
+    function scheduleHide() {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hideCard, 140);
+    }
+
+    document.addEventListener('mouseover', (e) => {
+      const anchor = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!anchor) return;
+      if (card.contains(anchor)) return;
+
+      const pathname = normalizeHref(anchor);
+      if (!pathname) return;
+
+      clearTimeout(hideTimer);
+      if (activeLink === anchor) return;
+
+      activeLink = anchor;
+      clearTimeout(showTimer);
+      showTimer = setTimeout(() => {
+        showForLink(anchor, pathname);
+      }, 180);
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      if (!activeLink) return;
+      const leaving = e.target && e.target.closest && e.target.closest('a[href]');
+      if (leaving !== activeLink) return;
+      const related = e.relatedTarget;
+      if (related && (activeLink.contains(related) || card.contains(related))) {
+        return;
+      }
+      scheduleHide();
+    });
+
+    card.addEventListener('mouseenter', () => {
+      clearTimeout(hideTimer);
+    });
+
+    card.addEventListener('mouseleave', () => {
+      scheduleHide();
+    });
+
+    window.addEventListener('scroll', hideCard, { passive: true });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideCard();
+    });
+  })();
+</script> </body></html>

@@ -6,7 +6,7 @@
             }
             gtag('js', new Date());
             gtag('config', gaId);
-          })();</script><link rel="stylesheet" href="/_astro/_slug_.t7InPSpd.css"></head> <body> <header class="site-header"> <div class="container container--reading"> <nav class="site-nav" aria-label="Main navigation"> <a href="/" class="site-brand"> Saurabh Koju </a> <ul class="nav-links"> <li> <a href="/"> Home </a> </li><li> <a href="/blog/" aria-current="page"> Blog </a> </li> </ul> </nav> </div> </header> <main>  <div class="post-shell"> <aside class="toc-sidebar" aria-label="Table of contents"> <p class="toc-title">On this page</p> <ul class="toc-rail"> <li> <a href="#setup" data-toc-link="setup"> Setup </a> </li><li> <a href="#sampling" data-toc-link="sampling"> Sampling </a> </li><li> <a href="#conditional-flow" data-toc-link="conditional-flow"> Conditional Flow </a> </li><li class="toc-depth-3"> <a href="#example" data-toc-link="example"> Example </a> </li><li> <a href="#marginal-flow" data-toc-link="marginal-flow"> Marginal Flow </a> </li><li> <a href="#training-target" data-toc-link="training-target"> Training Target </a> </li><li> <a href="#final-algorithm" data-toc-link="final-algorithm"> Final Algorithm </a> </li><li class="toc-depth-3"> <a href="#training-algorithm" data-toc-link="training-algorithm"> Training Algorithm </a> </li><li class="toc-depth-3"> <a href="#sampling-algorithm" data-toc-link="sampling-algorithm"> Sampling Algorithm </a> </li> </ul> </aside> <article class="post-article"> <header class="page-header"> <a href="/blog/" class="page-back">&larr; Blog</a> <h1 class="page-title">Flow Matching</h1> <p class="page-subtitle">An Introduction to Flow Matching</p> <div class="page-meta"> <time datetime="2025-06-27T00:00:00.000Z">June 27, 2025</time> <span>&middot;</span> <span>10 min read</span> <span class="blog-tag">#flows</span><span class="blog-tag">#generative-modelling</span> </div> </header> <nav class="toc-box toc-box--mobile" aria-label="Table of contents"> <p class="toc-title">Contents</p> <ul class="toc-list"> <li> <a href="#setup">Setup</a> </li><li> <a href="#sampling">Sampling</a> </li><li> <a href="#conditional-flow">Conditional Flow</a> </li><li class="toc-depth-3"> <a href="#example">Example</a> </li><li> <a href="#marginal-flow">Marginal Flow</a> </li><li> <a href="#training-target">Training Target</a> </li><li> <a href="#final-algorithm">Final Algorithm</a> </li><li class="toc-depth-3"> <a href="#training-algorithm">Training Algorithm</a> </li><li class="toc-depth-3"> <a href="#sampling-algorithm">Sampling Algorithm</a> </li> </ul> </nav> <div class="prose"> <p>This write-up is primarily based on the excellent <a href="https://diffusion.csail.mit.edu/docs/lecture-notes.pdf">lecture notes</a>, which I encourage the readers to check out. I have tried to condense the content and simplify some derivations. I expect to follow up with a separate write-up on Diffusion and SDE.</p>
+          })();</script><link rel="stylesheet" href="/_astro/_slug_.DMpZAN7S.css"></head> <body> <header class="site-header"> <div class="container container--reading"> <nav class="site-nav" aria-label="Main navigation"> <a href="/" class="site-brand"> Saurabh Koju </a> <ul class="nav-links"> <li> <a href="/"> Home </a> </li><li> <a href="/blog/" aria-current="page"> Blog </a> </li> </ul> </nav> </div> </header> <main>  <div class="post-shell"> <aside class="toc-sidebar" aria-label="Table of contents"> <p class="toc-title">On this page</p> <ul class="toc-rail"> <li> <a href="#setup" data-toc-link="setup"> Setup </a> </li><li> <a href="#sampling" data-toc-link="sampling"> Sampling </a> </li><li> <a href="#conditional-flow" data-toc-link="conditional-flow"> Conditional Flow </a> </li><li class="toc-depth-3"> <a href="#example" data-toc-link="example"> Example </a> </li><li> <a href="#marginal-flow" data-toc-link="marginal-flow"> Marginal Flow </a> </li><li> <a href="#training-target" data-toc-link="training-target"> Training Target </a> </li><li> <a href="#final-algorithm" data-toc-link="final-algorithm"> Final Algorithm </a> </li><li class="toc-depth-3"> <a href="#training-algorithm" data-toc-link="training-algorithm"> Training Algorithm </a> </li><li class="toc-depth-3"> <a href="#sampling-algorithm" data-toc-link="sampling-algorithm"> Sampling Algorithm </a> </li> </ul> </aside> <article class="post-article"> <header class="page-header"> <a href="/blog/" class="page-back">&larr; Blog</a> <h1 class="page-title">Flow Matching</h1> <p class="page-subtitle">An Introduction to Flow Matching</p> <div class="page-meta"> <time datetime="2025-06-27T00:00:00.000Z">June 27, 2025</time> <span>&middot;</span> <span>10 min read</span> <span class="blog-tag">#flows</span><span class="blog-tag">#generative-modelling</span> </div> </header> <nav class="toc-box toc-box--mobile" aria-label="Table of contents"> <p class="toc-title">Contents</p> <ul class="toc-list"> <li> <a href="#setup">Setup</a> </li><li> <a href="#sampling">Sampling</a> </li><li> <a href="#conditional-flow">Conditional Flow</a> </li><li class="toc-depth-3"> <a href="#example">Example</a> </li><li> <a href="#marginal-flow">Marginal Flow</a> </li><li> <a href="#training-target">Training Target</a> </li><li> <a href="#final-algorithm">Final Algorithm</a> </li><li class="toc-depth-3"> <a href="#training-algorithm">Training Algorithm</a> </li><li class="toc-depth-3"> <a href="#sampling-algorithm">Sampling Algorithm</a> </li> </ul> </nav> <div class="prose"> <p>This write-up is primarily based on the excellent <a href="https://diffusion.csail.mit.edu/docs/lecture-notes.pdf">lecture notes</a>, which I encourage the readers to check out. I have tried to condense the content and simplify some derivations. I expect to follow up with a separate write-up on Diffusion and SDE.</p>
 <h2 id="setup">Setup</h2>
 <p>We want to model some data generating distribution <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_{data}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> using samples <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><msub><mi>y</mi><mn>1</mn></msub><mo separator="true">,</mo><msub><mi>y</mi><mn>2</mn></msub><mo separator="true">,</mo><mo>…</mo><mo separator="true">,</mo><msub><mi>y</mi><mi>n</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(y_1, y_2, \dots, y_n)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">2</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="minner">…</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord"><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.1514em;"><span style="top:-2.55em;margin-left:-0.0359em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">n</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span> drawn from this distribution. We will do so by defining a map from samples from some simple distribution <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mtext>init</mtext></msub></mrow><annotation encoding="application/x-tex">p_{\text{init}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">init</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> (for example, a gaussian distribution with zero mean and unit covariance matrix) to samples from our data generating distribution <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mrow><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_{data}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span>. Towards this, we will define a family of intermediate variables <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> drawn from distributions <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">p_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> where <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>0</mn></msub><mo>=</mo><msub><mi>p</mi><mtext>init</mtext></msub></mrow><annotation encoding="application/x-tex">p_0 = p_{\text{init}}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">0</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3175em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord text mtight"><span class="mord mtight">init</span></span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>p</mi><mn>1</mn></msub><mo>=</mo><msub><mi>p</mi><mrow><mi>d</mi><mi>a</mi><mi>t</mi><mi>a</mi></mrow></msub></mrow><annotation encoding="application/x-tex">p_1 = p_{data}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3011em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight">1</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:0.625em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord mathnormal">p</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight">d</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">a</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> for <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>t</mi><mo>∈</mo><mo stretchy="false">[</mo><mn>0</mn><mo separator="true">,</mo><mn>1</mn><mo stretchy="false">]</mo></mrow><annotation encoding="application/x-tex">t \in [0, 1]</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6542em;vertical-align:-0.0391em;"></span><span class="mord mathnormal">t</span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">∈</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">[</span><span class="mord">0</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord">1</span><span class="mclose">]</span></span></span></span>. Note that <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is defined to have the same dimensionality as the data distribution. The trajectory of <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>x</mi><mi>t</mi></msub></mrow><annotation encoding="application/x-tex">x_t</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.5806em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span></span></span></span> is defined using the ODE:</p>
 <span class="katex-display"><span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML" display="block"><semantics><mrow><mfrac><mi>d</mi><mrow><mi>d</mi><mi>t</mi></mrow></mfrac><msub><mi>x</mi><mi>t</mi></msub><mo>=</mo><msub><mi>u</mi><mi>t</mi></msub><mo stretchy="false">(</mo><msub><mi>x</mi><mi>t</mi></msub><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">\frac{d}{dt}x_t = u_t(x_t)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:2.0574em;vertical-align:-0.686em;"></span><span class="mord"><span class="mopen nulldelimiter"></span><span class="mfrac"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.3714em;"><span style="top:-2.314em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span><span class="mord mathnormal">t</span></span></span><span style="top:-3.23em;"><span class="pstrut" style="height:3em;"></span><span class="frac-line" style="border-bottom-width:0.04em;"></span></span><span style="top:-3.677em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord mathnormal">d</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.686em;"><span></span></span></span></span></span><span class="mclose nulldelimiter"></span></span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mord"><span class="mord mathnormal">u</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mopen">(</span><span class="mord"><span class="mord mathnormal">x</span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.2806em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mathnormal mtight">t</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mclose">)</span></span></span></span></span>
@@ -333,4 +333,261 @@ Notice that in the final form we don’t need to sample from the posterior distr
       fitDisplayMath();
       updateActiveToc();
     })();
-  </script>  </main> <footer class="site-footer"> <div class="container container--reading"> <div class="footer-inner"> <span>&copy; 2026 Saurabh Koju</span> <div class="footer-links"> <a href="/feed.xml">RSS</a> <a href="mailto:kojusaurabh@gmail.com">Email</a> </div> </div> </div> </footer> </body></html>
+  </script>  </main> <footer class="site-footer"> <div class="container container--reading"> <div class="footer-inner"> <span>&copy; 2026 Saurabh Koju</span> <div class="footer-links"> <a href="/feed.xml">RSS</a> <a href="mailto:kojusaurabh@gmail.com">Email</a> </div> </div> </div> </footer> <div id="post-hover-preview" class="hover-preview" role="tooltip" aria-hidden="true" hidden> <div class="hover-preview-meta" id="hp-meta"></div> <div class="hover-preview-title" id="hp-title"></div> <div class="hover-preview-body" id="hp-body"></div> <div class="hover-preview-sections" id="hp-sections" hidden></div> </div> <script>
+  (function () {
+    // Only enable hover previews on pointer devices with true hover
+    if (
+      !window.matchMedia ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    const card = document.getElementById('post-hover-preview');
+    const metaEl = document.getElementById('hp-meta');
+    const titleEl = document.getElementById('hp-title');
+    const bodyEl = document.getElementById('hp-body');
+    const sectionsEl = document.getElementById('hp-sections');
+    if (!card || !metaEl || !titleEl || !bodyEl || !sectionsEl) return;
+
+    const POST_PATH_RE = /^\/(?:blog\/\d{4}\/[^/]+|thoughts\/[^/]+)\/?$/;
+    const cache = new Map();
+
+    let activeLink = null;
+    let showTimer = null;
+    let hideTimer = null;
+
+    function normalizeHref(anchor) {
+      try {
+        const url = new URL(anchor.href, window.location.origin);
+        if (url.origin !== window.location.origin) return null;
+        if (!POST_PATH_RE.test(url.pathname)) return null;
+        // Skip previewing the exact page we're already reading
+        const cur = window.location.pathname.replace(/\/+$/, '');
+        const target = url.pathname.replace(/\/+$/, '');
+        if (cur === target) return null;
+        return url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+      } catch {
+        return null;
+      }
+    }
+
+    async function fetchPreviewData(pathname) {
+      if (cache.has(pathname)) return cache.get(pathname);
+
+      const promise = fetch(pathname)
+        .then((res) => {
+          if (!res.ok) throw new Error('Fetch failed');
+          return res.text();
+        })
+        .then((html) => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const title =
+            (doc.querySelector('.page-title') &&
+              doc.querySelector('.page-title').textContent.trim()) ||
+            '';
+          const subtitle =
+            (doc.querySelector('.page-subtitle') &&
+              doc.querySelector('.page-subtitle').textContent.trim()) ||
+            '';
+          const metaNode = doc.querySelector('.page-meta');
+          const metaSpans = metaNode
+            ? Array.from(metaNode.querySelectorAll('time, span:not(.blog-tag)'))
+                .map((n) => n.textContent.trim())
+                .filter(Boolean)
+            : [];
+          const metaText = metaSpans.join(' ');
+
+          const prose = doc.querySelector('.prose');
+          const isThought = Boolean(
+            prose && prose.classList.contains('prose--thought')
+          );
+
+          // Collect the opening paragraph and (if right after it) a key display equation
+          const snippetNodes = [];
+          let textChars = 0;
+          if (prose) {
+            for (const child of Array.from(prose.children)) {
+              if (snippetNodes.length >= 2 && textChars >= 90) break;
+              if (snippetNodes.length >= 3) break;
+              const tag = child.tagName;
+              if (tag === 'P') {
+                snippetNodes.push(child.cloneNode(true));
+                textChars += (child.textContent || '').trim().length;
+              } else if (
+                snippetNodes.length >= 1 &&
+                child.classList &&
+                child.classList.contains('katex-display')
+              ) {
+                snippetNodes.push(child.cloneNode(true));
+                break;
+              } else if (tag === 'H2') {
+                if (snippetNodes.length > 0 && textChars >= 90) break;
+                const h = document.createElement('p');
+                h.className = 'hover-preview-subhead';
+                h.textContent = (child.textContent || '').trim();
+                snippetNodes.push(h);
+              }
+            }
+          }
+
+          const sections = prose
+            ? Array.from(prose.querySelectorAll('h2'))
+                .map((h) => h.textContent.trim())
+                .filter(Boolean)
+                .slice(0, 4)
+            : [];
+
+          const parsed = {
+            title,
+            subtitle,
+            metaText,
+            isThought,
+            snippetNodes,
+            sections,
+          };
+          cache.set(pathname, parsed);
+          return parsed;
+        })
+        .catch(() => {
+          cache.delete(pathname);
+          return null;
+        });
+
+      cache.set(pathname, promise);
+      return promise;
+    }
+
+    function positionCard(anchor) {
+      const rect = anchor.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const margin = 14;
+
+      card.style.left = '0px';
+      card.style.top = '0px';
+      const cardRect = card.getBoundingClientRect();
+      const cardW = cardRect.width || 360;
+      const cardH = cardRect.height || 200;
+
+      // Align horizontally with link, clamped inside viewport
+      let left = rect.left;
+      if (left + cardW > vw - margin) {
+        left = Math.max(margin, vw - margin - cardW);
+      }
+      if (left < margin) left = margin;
+
+      // Prefer below link; flip above if insufficient room below
+      let top = rect.bottom + 10;
+      if (top + cardH > vh - margin && rect.top - 10 - cardH >= margin) {
+        top = rect.top - 10 - cardH;
+      } else if (top + cardH > vh - margin) {
+        top = Math.max(margin, vh - margin - cardH);
+      }
+
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(top)}px`;
+    }
+
+    async function showForLink(anchor, pathname) {
+      const data = await fetchPreviewData(pathname);
+      if (!data || !data.title || activeLink !== anchor) return;
+
+      metaEl.textContent = data.metaText || '';
+      titleEl.textContent = data.title;
+
+      bodyEl.textContent = '';
+      bodyEl.classList.toggle('hover-preview-body--thought', data.isThought);
+
+      if (data.snippetNodes.length > 0) {
+        data.snippetNodes.forEach((n) => {
+          bodyEl.appendChild(n.cloneNode(true));
+        });
+      } else if (data.subtitle) {
+        const p = document.createElement('p');
+        p.textContent = data.subtitle;
+        bodyEl.appendChild(p);
+      }
+
+      if (data.sections.length > 0) {
+        sectionsEl.textContent = '';
+        data.sections.forEach((sec) => {
+          const chip = document.createElement('span');
+          chip.className = 'hover-preview-chip';
+          chip.textContent = sec;
+          sectionsEl.appendChild(chip);
+        });
+        sectionsEl.hidden = false;
+      } else {
+        sectionsEl.hidden = true;
+      }
+
+      card.hidden = false;
+      card.setAttribute('aria-hidden', 'false');
+      positionCard(anchor);
+      requestAnimationFrame(() => {
+        card.classList.add('is-visible');
+      });
+    }
+
+    function hideCard() {
+      clearTimeout(showTimer);
+      activeLink = null;
+      card.classList.remove('is-visible');
+      card.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        if (!card.classList.contains('is-visible')) {
+          card.hidden = true;
+        }
+      }, 150);
+    }
+
+    function scheduleHide() {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hideCard, 140);
+    }
+
+    document.addEventListener('mouseover', (e) => {
+      const anchor = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!anchor) return;
+      if (card.contains(anchor)) return;
+
+      const pathname = normalizeHref(anchor);
+      if (!pathname) return;
+
+      clearTimeout(hideTimer);
+      if (activeLink === anchor) return;
+
+      activeLink = anchor;
+      clearTimeout(showTimer);
+      showTimer = setTimeout(() => {
+        showForLink(anchor, pathname);
+      }, 180);
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      if (!activeLink) return;
+      const leaving = e.target && e.target.closest && e.target.closest('a[href]');
+      if (leaving !== activeLink) return;
+      const related = e.relatedTarget;
+      if (related && (activeLink.contains(related) || card.contains(related))) {
+        return;
+      }
+      scheduleHide();
+    });
+
+    card.addEventListener('mouseenter', () => {
+      clearTimeout(hideTimer);
+    });
+
+    card.addEventListener('mouseleave', () => {
+      scheduleHide();
+    });
+
+    window.addEventListener('scroll', hideCard, { passive: true });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideCard();
+    });
+  })();
+</script> </body></html>

@@ -6,7 +6,7 @@
             }
             gtag('js', new Date());
             gtag('config', gaId);
-          })();</script><link rel="stylesheet" href="/_astro/_slug_.t7InPSpd.css"></head> <body> <header class="site-header"> <div class="container container--reading"> <nav class="site-nav" aria-label="Main navigation"> <a href="/" class="site-brand"> Saurabh Koju </a> <ul class="nav-links"> <li> <a href="/"> Home </a> </li><li> <a href="/blog/" aria-current="page"> Blog </a> </li> </ul> </nav> </div> </header> <main>  <div class="post-shell"> <aside class="toc-sidebar" aria-label="Table of contents"> <p class="toc-title">On this page</p> <ul class="toc-rail"> <li> <a href="#two-dimensional-rotations" data-toc-link="two-dimensional-rotations"> Two Dimensional Rotations </a> </li><li> <a href="#quaternions" data-toc-link="quaternions"> Quaternions </a> </li><li class="toc-depth-3"> <a href="#some-identities" data-toc-link="some-identities"> Some Identities </a> </li><li> <a href="#pure-quaternions-induce-quarter-rotations" data-toc-link="pure-quaternions-induce-quarter-rotations"> Pure Quaternions Induce Quarter Rotations </a> </li><li> <a href="#three-dimensional-rotations-with-general-quaternions" data-toc-link="three-dimensional-rotations-with-general-quaternions"> Three Dimensional Rotations with General Quaternions </a> </li><li> <a href="#final-algorithm" data-toc-link="final-algorithm"> Final Algorithm </a> </li> </ul> </aside> <article class="post-article"> <header class="page-header"> <a href="/blog/" class="page-back">&larr; Blog</a> <h1 class="page-title">Quaternions</h1> <p class="page-subtitle">A Linear Algebraic Approach to Quaternions</p> <div class="page-meta"> <time datetime="2026-10-22T00:00:00.000Z">October 22, 2026</time> <span>&middot;</span> <span>10 min read</span> <span class="blog-tag">#linear-algebra</span><span class="blog-tag">#quaternions</span><span class="blog-tag">#3d</span><span class="blog-tag">#rotations</span> </div> </header> <nav class="toc-box toc-box--mobile" aria-label="Table of contents"> <p class="toc-title">Contents</p> <ul class="toc-list"> <li> <a href="#two-dimensional-rotations">Two Dimensional Rotations</a> </li><li> <a href="#quaternions">Quaternions</a> </li><li class="toc-depth-3"> <a href="#some-identities">Some Identities</a> </li><li> <a href="#pure-quaternions-induce-quarter-rotations">Pure Quaternions Induce Quarter Rotations</a> </li><li> <a href="#three-dimensional-rotations-with-general-quaternions">Three Dimensional Rotations with General Quaternions</a> </li><li> <a href="#final-algorithm">Final Algorithm</a> </li> </ul> </nav> <div class="prose"> <p>I took some robotics classes recently and although our professor only stuck to Euler angles, I couldn’t help but explore the rich world of quaternions. I hope this resultant writeup is somewhat helpful in understanding quaternions, particularly from the perspective of linear algebra.</p>
+          })();</script><link rel="stylesheet" href="/_astro/_slug_.DMpZAN7S.css"></head> <body> <header class="site-header"> <div class="container container--reading"> <nav class="site-nav" aria-label="Main navigation"> <a href="/" class="site-brand"> Saurabh Koju </a> <ul class="nav-links"> <li> <a href="/"> Home </a> </li><li> <a href="/blog/" aria-current="page"> Blog </a> </li> </ul> </nav> </div> </header> <main>  <div class="post-shell"> <aside class="toc-sidebar" aria-label="Table of contents"> <p class="toc-title">On this page</p> <ul class="toc-rail"> <li> <a href="#two-dimensional-rotations" data-toc-link="two-dimensional-rotations"> Two Dimensional Rotations </a> </li><li> <a href="#quaternions" data-toc-link="quaternions"> Quaternions </a> </li><li class="toc-depth-3"> <a href="#some-identities" data-toc-link="some-identities"> Some Identities </a> </li><li> <a href="#pure-quaternions-induce-quarter-rotations" data-toc-link="pure-quaternions-induce-quarter-rotations"> Pure Quaternions Induce Quarter Rotations </a> </li><li> <a href="#three-dimensional-rotations-with-general-quaternions" data-toc-link="three-dimensional-rotations-with-general-quaternions"> Three Dimensional Rotations with General Quaternions </a> </li><li> <a href="#final-algorithm" data-toc-link="final-algorithm"> Final Algorithm </a> </li> </ul> </aside> <article class="post-article"> <header class="page-header"> <a href="/blog/" class="page-back">&larr; Blog</a> <h1 class="page-title">Quaternions</h1> <p class="page-subtitle">A Linear Algebraic Approach to Quaternions</p> <div class="page-meta"> <time datetime="2026-10-22T00:00:00.000Z">October 22, 2026</time> <span>&middot;</span> <span>10 min read</span> <span class="blog-tag">#linear-algebra</span><span class="blog-tag">#quaternions</span><span class="blog-tag">#3d</span><span class="blog-tag">#rotations</span> </div> </header> <nav class="toc-box toc-box--mobile" aria-label="Table of contents"> <p class="toc-title">Contents</p> <ul class="toc-list"> <li> <a href="#two-dimensional-rotations">Two Dimensional Rotations</a> </li><li> <a href="#quaternions">Quaternions</a> </li><li class="toc-depth-3"> <a href="#some-identities">Some Identities</a> </li><li> <a href="#pure-quaternions-induce-quarter-rotations">Pure Quaternions Induce Quarter Rotations</a> </li><li> <a href="#three-dimensional-rotations-with-general-quaternions">Three Dimensional Rotations with General Quaternions</a> </li><li> <a href="#final-algorithm">Final Algorithm</a> </li> </ul> </nav> <div class="prose"> <p>I took some robotics classes recently and although our professor only stuck to Euler angles, I couldn’t help but explore the rich world of quaternions. I hope this resultant writeup is somewhat helpful in understanding quaternions, particularly from the perspective of linear algebra.</p>
 <h2 id="two-dimensional-rotations">Two Dimensional Rotations</h2>
 <p>Let us start with the familiar rotations in two dimensional plane. A point <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mo stretchy="false">(</mo><mi>x</mi><mo separator="true">,</mo><mi>y</mi><mo stretchy="false">)</mo></mrow><annotation encoding="application/x-tex">(x, y)</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1em;vertical-align:-0.25em;"></span><span class="mopen">(</span><span class="mord mathnormal">x</span><span class="mpunct">,</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0359em;">y</span><span class="mclose">)</span></span></span></span> is to be rotated <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><mi>θ</mi></mrow><annotation encoding="application/x-tex">\theta</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:0.6944em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span> around the origin.<br>
 The basis vectors are sent to <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>i</mi><mo>^</mo></mover><mrow><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mi>θ</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>sin</mi><mo>⁡</mo><mi>θ</mi></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">\hat{i}_{rotated} = \begin{bmatrix} \cos\theta \\ \sin\theta \end{bmatrix}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.073em;vertical-align:-0.15em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t"><span class="vlist-r"><span class="vlist" style="height:0.923em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal">i</span></span><span style="top:-3.2285em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:0em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span></span></span></span> and <span class="katex"><span class="katex-mathml"><math xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mover accent="true"><mi>j</mi><mo>^</mo></mover><mrow><mi>r</mi><mi>o</mi><mi>t</mi><mi>a</mi><mi>t</mi><mi>e</mi><mi>d</mi></mrow></msub><mo>=</mo><mrow><mo fence="true">[</mo><mtable rowspacing="0.16em" columnalign="center" columnspacing="1em"><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mo>−</mo><mi>sin</mi><mo>⁡</mo><mi>θ</mi></mrow></mstyle></mtd></mtr><mtr><mtd><mstyle scriptlevel="0" displaystyle="false"><mrow><mi>cos</mi><mo>⁡</mo><mi>θ</mi></mrow></mstyle></mtd></mtr></mtable><mo fence="true">]</mo></mrow></mrow><annotation encoding="application/x-tex">\hat{j}_{rotated} = \begin{bmatrix} -\sin\theta \\ \cos\theta \end{bmatrix}</annotation></semantics></math></span><span class="katex-html" aria-hidden="true"><span class="base"><span class="strut" style="height:1.1174em;vertical-align:-0.1944em;"></span><span class="mord"><span class="mord accent"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.923em;"><span style="top:-3em;"><span class="pstrut" style="height:3em;"></span><span class="mord mathnormal" style="margin-right:0.0572em;">j</span></span><span style="top:-3.2285em;"><span class="pstrut" style="height:3em;"></span><span class="accent-body" style="left:-0.25em;"><span class="mord">^</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.1944em;"><span></span></span></span></span></span><span class="msupsub"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:0.3361em;"><span style="top:-2.55em;margin-left:-0.0572em;margin-right:0.05em;"><span class="pstrut" style="height:2.7em;"></span><span class="sizing reset-size6 size3 mtight"><span class="mord mtight"><span class="mord mathnormal mtight" style="margin-right:0.0278em;">r</span><span class="mord mathnormal mtight">o</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">a</span><span class="mord mathnormal mtight">t</span><span class="mord mathnormal mtight">e</span><span class="mord mathnormal mtight">d</span></span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.15em;"><span></span></span></span></span></span></span><span class="mspace" style="margin-right:0.2778em;"></span><span class="mrel">=</span><span class="mspace" style="margin-right:0.2778em;"></span></span><span class="base"><span class="strut" style="height:2.4em;vertical-align:-0.95em;"></span><span class="minner"><span class="mopen delimcenter" style="top:0em;"><span class="delimsizing size3">[</span></span><span class="mord"><span class="mtable"><span class="col-align-c"><span class="vlist-t vlist-t2"><span class="vlist-r"><span class="vlist" style="height:1.45em;"><span style="top:-3.61em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mord">−</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mop">sin</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span><span style="top:-2.41em;"><span class="pstrut" style="height:3em;"></span><span class="mord"><span class="mop">cos</span><span class="mspace" style="margin-right:0.1667em;"></span><span class="mord mathnormal" style="margin-right:0.0278em;">θ</span></span></span></span><span class="vlist-s">​</span></span><span class="vlist-r"><span class="vlist" style="height:0.95em;"><span></span></span></span></span></span></span></span><span class="mclose delimcenter" style="top:0em;"><span class="delimsizing size3">]</span></span></span></span></span></span>.</p>
@@ -285,4 +285,261 @@ If we compose these maps, we get <span class="katex"><span class="katex-mathml">
       fitDisplayMath();
       updateActiveToc();
     })();
-  </script>  </main> <footer class="site-footer"> <div class="container container--reading"> <div class="footer-inner"> <span>&copy; 2026 Saurabh Koju</span> <div class="footer-links"> <a href="/feed.xml">RSS</a> <a href="mailto:kojusaurabh@gmail.com">Email</a> </div> </div> </div> </footer> </body></html>
+  </script>  </main> <footer class="site-footer"> <div class="container container--reading"> <div class="footer-inner"> <span>&copy; 2026 Saurabh Koju</span> <div class="footer-links"> <a href="/feed.xml">RSS</a> <a href="mailto:kojusaurabh@gmail.com">Email</a> </div> </div> </div> </footer> <div id="post-hover-preview" class="hover-preview" role="tooltip" aria-hidden="true" hidden> <div class="hover-preview-meta" id="hp-meta"></div> <div class="hover-preview-title" id="hp-title"></div> <div class="hover-preview-body" id="hp-body"></div> <div class="hover-preview-sections" id="hp-sections" hidden></div> </div> <script>
+  (function () {
+    // Only enable hover previews on pointer devices with true hover
+    if (
+      !window.matchMedia ||
+      !window.matchMedia('(hover: hover) and (pointer: fine)').matches
+    ) {
+      return;
+    }
+
+    const card = document.getElementById('post-hover-preview');
+    const metaEl = document.getElementById('hp-meta');
+    const titleEl = document.getElementById('hp-title');
+    const bodyEl = document.getElementById('hp-body');
+    const sectionsEl = document.getElementById('hp-sections');
+    if (!card || !metaEl || !titleEl || !bodyEl || !sectionsEl) return;
+
+    const POST_PATH_RE = /^\/(?:blog\/\d{4}\/[^/]+|thoughts\/[^/]+)\/?$/;
+    const cache = new Map();
+
+    let activeLink = null;
+    let showTimer = null;
+    let hideTimer = null;
+
+    function normalizeHref(anchor) {
+      try {
+        const url = new URL(anchor.href, window.location.origin);
+        if (url.origin !== window.location.origin) return null;
+        if (!POST_PATH_RE.test(url.pathname)) return null;
+        // Skip previewing the exact page we're already reading
+        const cur = window.location.pathname.replace(/\/+$/, '');
+        const target = url.pathname.replace(/\/+$/, '');
+        if (cur === target) return null;
+        return url.pathname.endsWith('/') ? url.pathname : `${url.pathname}/`;
+      } catch {
+        return null;
+      }
+    }
+
+    async function fetchPreviewData(pathname) {
+      if (cache.has(pathname)) return cache.get(pathname);
+
+      const promise = fetch(pathname)
+        .then((res) => {
+          if (!res.ok) throw new Error('Fetch failed');
+          return res.text();
+        })
+        .then((html) => {
+          const doc = new DOMParser().parseFromString(html, 'text/html');
+          const title =
+            (doc.querySelector('.page-title') &&
+              doc.querySelector('.page-title').textContent.trim()) ||
+            '';
+          const subtitle =
+            (doc.querySelector('.page-subtitle') &&
+              doc.querySelector('.page-subtitle').textContent.trim()) ||
+            '';
+          const metaNode = doc.querySelector('.page-meta');
+          const metaSpans = metaNode
+            ? Array.from(metaNode.querySelectorAll('time, span:not(.blog-tag)'))
+                .map((n) => n.textContent.trim())
+                .filter(Boolean)
+            : [];
+          const metaText = metaSpans.join(' ');
+
+          const prose = doc.querySelector('.prose');
+          const isThought = Boolean(
+            prose && prose.classList.contains('prose--thought')
+          );
+
+          // Collect the opening paragraph and (if right after it) a key display equation
+          const snippetNodes = [];
+          let textChars = 0;
+          if (prose) {
+            for (const child of Array.from(prose.children)) {
+              if (snippetNodes.length >= 2 && textChars >= 90) break;
+              if (snippetNodes.length >= 3) break;
+              const tag = child.tagName;
+              if (tag === 'P') {
+                snippetNodes.push(child.cloneNode(true));
+                textChars += (child.textContent || '').trim().length;
+              } else if (
+                snippetNodes.length >= 1 &&
+                child.classList &&
+                child.classList.contains('katex-display')
+              ) {
+                snippetNodes.push(child.cloneNode(true));
+                break;
+              } else if (tag === 'H2') {
+                if (snippetNodes.length > 0 && textChars >= 90) break;
+                const h = document.createElement('p');
+                h.className = 'hover-preview-subhead';
+                h.textContent = (child.textContent || '').trim();
+                snippetNodes.push(h);
+              }
+            }
+          }
+
+          const sections = prose
+            ? Array.from(prose.querySelectorAll('h2'))
+                .map((h) => h.textContent.trim())
+                .filter(Boolean)
+                .slice(0, 4)
+            : [];
+
+          const parsed = {
+            title,
+            subtitle,
+            metaText,
+            isThought,
+            snippetNodes,
+            sections,
+          };
+          cache.set(pathname, parsed);
+          return parsed;
+        })
+        .catch(() => {
+          cache.delete(pathname);
+          return null;
+        });
+
+      cache.set(pathname, promise);
+      return promise;
+    }
+
+    function positionCard(anchor) {
+      const rect = anchor.getBoundingClientRect();
+      const vw = document.documentElement.clientWidth;
+      const vh = window.innerHeight;
+      const margin = 14;
+
+      card.style.left = '0px';
+      card.style.top = '0px';
+      const cardRect = card.getBoundingClientRect();
+      const cardW = cardRect.width || 360;
+      const cardH = cardRect.height || 200;
+
+      // Align horizontally with link, clamped inside viewport
+      let left = rect.left;
+      if (left + cardW > vw - margin) {
+        left = Math.max(margin, vw - margin - cardW);
+      }
+      if (left < margin) left = margin;
+
+      // Prefer below link; flip above if insufficient room below
+      let top = rect.bottom + 10;
+      if (top + cardH > vh - margin && rect.top - 10 - cardH >= margin) {
+        top = rect.top - 10 - cardH;
+      } else if (top + cardH > vh - margin) {
+        top = Math.max(margin, vh - margin - cardH);
+      }
+
+      card.style.left = `${Math.round(left)}px`;
+      card.style.top = `${Math.round(top)}px`;
+    }
+
+    async function showForLink(anchor, pathname) {
+      const data = await fetchPreviewData(pathname);
+      if (!data || !data.title || activeLink !== anchor) return;
+
+      metaEl.textContent = data.metaText || '';
+      titleEl.textContent = data.title;
+
+      bodyEl.textContent = '';
+      bodyEl.classList.toggle('hover-preview-body--thought', data.isThought);
+
+      if (data.snippetNodes.length > 0) {
+        data.snippetNodes.forEach((n) => {
+          bodyEl.appendChild(n.cloneNode(true));
+        });
+      } else if (data.subtitle) {
+        const p = document.createElement('p');
+        p.textContent = data.subtitle;
+        bodyEl.appendChild(p);
+      }
+
+      if (data.sections.length > 0) {
+        sectionsEl.textContent = '';
+        data.sections.forEach((sec) => {
+          const chip = document.createElement('span');
+          chip.className = 'hover-preview-chip';
+          chip.textContent = sec;
+          sectionsEl.appendChild(chip);
+        });
+        sectionsEl.hidden = false;
+      } else {
+        sectionsEl.hidden = true;
+      }
+
+      card.hidden = false;
+      card.setAttribute('aria-hidden', 'false');
+      positionCard(anchor);
+      requestAnimationFrame(() => {
+        card.classList.add('is-visible');
+      });
+    }
+
+    function hideCard() {
+      clearTimeout(showTimer);
+      activeLink = null;
+      card.classList.remove('is-visible');
+      card.setAttribute('aria-hidden', 'true');
+      setTimeout(() => {
+        if (!card.classList.contains('is-visible')) {
+          card.hidden = true;
+        }
+      }, 150);
+    }
+
+    function scheduleHide() {
+      clearTimeout(showTimer);
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(hideCard, 140);
+    }
+
+    document.addEventListener('mouseover', (e) => {
+      const anchor = e.target && e.target.closest && e.target.closest('a[href]');
+      if (!anchor) return;
+      if (card.contains(anchor)) return;
+
+      const pathname = normalizeHref(anchor);
+      if (!pathname) return;
+
+      clearTimeout(hideTimer);
+      if (activeLink === anchor) return;
+
+      activeLink = anchor;
+      clearTimeout(showTimer);
+      showTimer = setTimeout(() => {
+        showForLink(anchor, pathname);
+      }, 180);
+    });
+
+    document.addEventListener('mouseout', (e) => {
+      if (!activeLink) return;
+      const leaving = e.target && e.target.closest && e.target.closest('a[href]');
+      if (leaving !== activeLink) return;
+      const related = e.relatedTarget;
+      if (related && (activeLink.contains(related) || card.contains(related))) {
+        return;
+      }
+      scheduleHide();
+    });
+
+    card.addEventListener('mouseenter', () => {
+      clearTimeout(hideTimer);
+    });
+
+    card.addEventListener('mouseleave', () => {
+      scheduleHide();
+    });
+
+    window.addEventListener('scroll', hideCard, { passive: true });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') hideCard();
+    });
+  })();
+</script> </body></html>
