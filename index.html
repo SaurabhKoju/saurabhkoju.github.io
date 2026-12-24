@@ -1,26 +1,594 @@
-<!DOCTYPE html> <html lang="en"> <head> <meta http-equiv="Content-Type" content="text/html; charset=UTF-8"> <meta charset="utf-8"> <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no"> <meta http-equiv="X-UA-Compatible" content="IE=edge"> <title> Saurabh Koju </title> <meta name="author" content="Saurabh Koju"> <meta name="description" content="Personal website of Saurabh Koju "> <meta name="keywords" content="saurabh koju, saurabh, koju, flow matching, world models, diffusion, quaternions, machine learning"> <link rel="stylesheet" href="/assets/css/bootstrap.min.css?a4b3f509e79c54a512b890d73235ef04"> <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/css/mdb.min.css" integrity="sha256-jpjYvU3G3N6nrrBwXJoVEYI/0zw8htfFnhT9ljN3JJw=" crossorigin="anonymous"> <link defer rel="stylesheet" href="/assets/css/academicons.min.css?f0b7046b84e425c55f3463ac249818f5"> <link defer rel="stylesheet" href="/assets/css/scholar-icons.css?62b2ac103a88034e6882a5be5f3e2772"> <link defer rel="stylesheet" type="text/css" href="https://fonts.googleapis.com/css?family=Roboto:300,400,500,700|Roboto+Slab:100,300,400,500,700|Material+Icons&amp;display=swap"> <link defer rel="stylesheet" href="/assets/css/jekyll-pygments-themes-github.css?591dab5a4e56573bf4ef7fd332894c99" media="" id="highlight_theme_light"> <link rel="stylesheet" href="/assets/css/main.css?d41d8cd98f00b204e9800998ecf8427e"> <link rel="canonical" href="https://saurabhkoju.com.np/"> <script src="/assets/js/theme.js?a81d82887dd692e91686b43de4542f18"></script> </head> <body class="fixed-top-nav sticky-bottom-footer"> <header> <nav id="navbar" class="navbar navbar-light navbar-expand-sm fixed-top" role="navigation"> <div class="container"> <div class="navbar-brand social"> <a href="mailto:%6B%6F%6A%75%73%61%75%72%61%62%68@%67%6D%61%69%6C.%63%6F%6D" title="email"><i class="fa-solid fa-envelope"></i></a> <a href="https://github.com/SaurabhKoju" title="GitHub" rel="external nofollow noopener" target="_blank"><i class="fa-brands fa-github"></i></a> <a href="https://www.linkedin.com/in/saurabh-koju-7a71aa208" title="LinkedIn" rel="external nofollow noopener" target="_blank"><i class="fa-brands fa-linkedin"></i></a> <a href="https://scholar.google.com/citations?user=zl1ICLIAAAAJ" title="Google Scholar" rel="external nofollow noopener" target="_blank"><i class="ai ai-google-scholar"></i></a> </div> <button class="navbar-toggler collapsed ml-auto" type="button" data-toggle="collapse" data-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation"> <span class="sr-only">Toggle navigation</span> <span class="icon-bar top-bar"></span> <span class="icon-bar middle-bar"></span> <span class="icon-bar bottom-bar"></span> </button> <div class="collapse navbar-collapse text-right" id="navbarNav"> <ul class="navbar-nav ml-auto flex-nowrap"> <li class="nav-item active"> <a class="nav-link" href="/">about <span class="sr-only">(current)</span> </a> </li> <li class="nav-item "> <a class="nav-link" href="/blog/">blog </a> </li> <li class="nav-item "> <a class="nav-link" href="/assets/pdf/CV.pdf">CV </a> </li> <li class="nav-item"> <button id="search-toggle" title="Search" onclick="openSearchModal()"> <span class="nav-link">ctrl k <i class="ti ti-search"></i></span> </button> </li> </ul> </div> </div> </nav> <progress id="progress" value="0"> <div class="progress-container"> <span class="progress-bar"></span> </div> </progress> </header> <div class="container mt-5" role="main"> <div class="post"> <header class="post-header"> <h1 class="post-title"> <span class="font-weight-bold">Saurabh</span> Koju </h1> <p class="desc"></p> </header> <article> <div class="profile float-right"> <figure> <picture> <source class="responsive-img-srcset" srcset="/assets/img/prof_pic-480.webp 480w,/assets/img/prof_pic-800.webp 800w,/assets/img/prof_pic-1400.webp 1400w," type="image/webp" sizes="(min-width: 930px) 270.0px, (min-width: 576px) 30vw, 95vw"> <img src="/assets/img/prof_pic.jpg?b65554314129eabba473632c7afea68a" class="img-fluid z-depth-1 rounded" width="100%" height="auto" alt="prof_pic.jpg" loading="eager" onerror="this.onerror=null; $('.responsive-img-srcset').remove();"> </source></picture> </figure> </div> <div class="clearfix"> <p>Hello! I am a Master’s student in Artificial Intelligence &amp; Machine Learning at TU Darmstadt. I previously worked as a research assistant at <a href="https://www.naamii.org.np/" rel="external nofollow noopener" target="_blank">NAAMII</a> under the supervision of <a href="https://sites.google.com/view/bbinod/home" rel="external nofollow noopener" target="_blank">Dr. Binod Bhattarai</a> at the Multimodal Learning Lab. <br> My current research interests include world models, information theory and generative modeling. Recently, I’ve been working on improving the cross-context adaptability of latent actions learned through world models for surgical applications. <br> I enjoy exploring the theoretical aspects of machine learning, particularly in information theory, generalization, and robustness. <br> <br> <strong>Research Interests</strong>: World Models, Generalization and Robustness, Information Theory, Generative Modeling</p> </div> <h2> <a href="/blog/" style="color: inherit">latest posts</a> </h2> <div class="news"> <div class="table-responsive"> <table class="table table-sm table-borderless"> <tr> <th scope="row" style="width: 20%">Dec 16, 2026</th> <td> <a class="news-title" href="/blog/2026/bregman/">Bregman Divergence</a> </td> </tr> <tr> <th scope="row" style="width: 20%">Oct 22, 2026</th> <td> <a class="news-title" href="/blog/2026/quaternions/">Quaternions</a> </td> </tr> <tr> <th scope="row" style="width: 20%">Jun 27, 2025</th> <td> <a class="news-title" href="/blog/2025/flows/">Flow Matching</a> </td> </tr> </table> </div> </div> <h2> <a href="/publications/" style="color: inherit">publications</a> </h2> <div class="publications"> <ol class="bibliography"> <li> <div class="row"> <div class="col col-sm-2 abbr"> <abbr class="badge rounded w-100">DEMI Workshop</abbr> <figure> <picture> <img src="/assets/img/publication_preview/surg_wm.png" class="preview z-depth-1 rounded" width="100%" height="auto" alt="surg_wm.png" data-zoomable loading="eager" onerror="this.onerror=null; $('.responsive-img-srcset').remove();"> </picture> </figure> </div> <div id="koju2025surgical" class="col-sm-8"> <div class="title">Surgical vision world model</div> <div class="author"> Saurabh Koju, Saurav Bastola, Prashant Shrestha, and <span class="more-authors" title="click to view 4 more authors" onclick=" var element=$(this); element.attr('title', ''); var more_authors_text=element.text() == '4 more authors' ? 'Sanskar Amgain, Yash Raj Shrestha, Rudra PK Poudel, Binod Bhattarai' : '4 more authors'; var cursorPosition=0; var textAdder=setInterval(function(){ element.html(more_authors_text.substring(0, cursorPosition + 1)); if (++cursorPosition == more_authors_text.length){ clearInterval(textAdder); } }, '10'); ">4 more authors</span> </div> <div class="periodical"> <em>In MICCAI Workshop on Data Engineering in Medical Imaging</em>, 2025 </div> <div class="periodical"> </div> <div class="links"> <a href="https://doi.org/10.1007/978-3-032-08009-7_1" class="btn btn-sm z-depth-0" role="button" rel="external nofollow noopener" target="_blank">DOI</a> <a class="bibtex btn btn-sm z-depth-0" role="button">Bib</a> <a href="https://arxiv.org/abs/2503.02904v2" class="btn btn-sm z-depth-0" role="button" rel="external nofollow noopener" target="_blank">HTML</a> </div> <div class="bibtex hidden"> <figure class="highlight"><pre><code class="language-bibtex" data-lang="bibtex"><span class="nc">@inproceedings</span><span class="p">{</span><span class="nl">koju2025surgical</span><span class="p">,</span>
-  <span class="na">title</span> <span class="p">=</span> <span class="s">{Surgical vision world model}</span><span class="p">,</span>
-  <span class="na">author</span> <span class="p">=</span> <span class="s">{Koju, Saurabh and Bastola, Saurav and Shrestha, Prashant and Amgain, Sanskar and Shrestha, Yash Raj and Poudel, Rudra PK and Bhattarai, Binod}</span><span class="p">,</span>
-  <span class="na">booktitle</span> <span class="p">=</span> <span class="s">{MICCAI Workshop on Data Engineering in Medical Imaging}</span><span class="p">,</span>
-  <span class="na">pages</span> <span class="p">=</span> <span class="s">{1--10}</span><span class="p">,</span>
-  <span class="na">year</span> <span class="p">=</span> <span class="s">{2025}</span><span class="p">,</span>
-  <span class="na">organization</span> <span class="p">=</span> <span class="s">{Springer}</span><span class="p">,</span>
-  <span class="na">doi</span> <span class="p">=</span> <span class="s">{10.1007/978-3-032-08009-7_1}</span><span class="p">,</span>
-<span class="p">}</span></code></pre></figure> </div> </div> </div> </li> <li> <div class="row"> <div class="col col-sm-2 abbr"> <figure> <picture> <img src="/assets/img/publication_preview/challenge.png" class="preview z-depth-1 rounded" width="100%" height="auto" alt="challenge.png" data-zoomable loading="eager" onerror="this.onerror=null; $('.responsive-img-srcset').remove();"> </picture> </figure> </div> <div id="alapatt2026sagescriticalviewsafety" class="col-sm-8"> <div class="title">The SAGES Critical View of Safety Challenge: A Global Benchmark for AI-Assisted Surgical Quality Assessment</div> <div class="author"> Deepak Alapatt, Jennifer Eckhoff, Zhiliang Lyu, and <span class="more-authors" title="click to view 38 more authors" onclick=" var element=$(this); element.attr('title', ''); var more_authors_text=element.text() == '38 more authors' ? 'Yutong Ban, Jean-Paul Mazellier, Sarah Choksi, Kunyi Yang, Po-Hsing Chiang, Noemi Zorzetti, Samuele Cannas, Daniel Neimark, Omri Bar, Amine Yamlahi, Jakob Hennighausen, Xiaohan Wang, Rui Li, Long Liang, Yuxian Wang, Saurabh Koju, Binod Bhattarai, Tim Jaspers, Zhehua Mao, Anjana Wijekoon, Jun Ma, Yinan Xu, Zhilong Weng, Ammar M. Okran, Hatem A. Rashwan, Boyang Shen, Kaixiang Yang, Yutao Zhang, Hao Wang, 2024 CVS Challenge Consortium, Quanzheng Li, Filippo Filicori, Xiang Li, Pietro Mascagni, Daniel A. Hashimoto, Guy Rosman, Ozanan Meireles, Nicolas Padoy' : '38 more authors'; var cursorPosition=0; var textAdder=setInterval(function(){ element.html(more_authors_text.substring(0, cursorPosition + 1)); if (++cursorPosition == more_authors_text.length){ clearInterval(textAdder); } }, '10'); ">38 more authors</span> </div> <div class="periodical"> 2026 </div> <div class="periodical"> </div> <div class="links"> <a class="bibtex btn btn-sm z-depth-0" role="button">Bib</a> <a href="https://arxiv.org/abs/2509.17100" class="btn btn-sm z-depth-0" role="button" rel="external nofollow noopener" target="_blank">HTML</a> </div> <div class="bibtex hidden"> <figure class="highlight"><pre><code class="language-bibtex" data-lang="bibtex"><span class="nc">@misc</span><span class="p">{</span><span class="nl">alapatt2026sagescriticalviewsafety</span><span class="p">,</span>
-  <span class="na">title</span> <span class="p">=</span> <span class="s">{The SAGES Critical View of Safety Challenge: A Global Benchmark for AI-Assisted Surgical Quality Assessment}</span><span class="p">,</span>
-  <span class="na">author</span> <span class="p">=</span> <span class="s">{Alapatt, Deepak and Eckhoff, Jennifer and Lyu, Zhiliang and Ban, Yutong and Mazellier, Jean-Paul and Choksi, Sarah and Yang, Kunyi and Chiang, Po-Hsing and Zorzetti, Noemi and Cannas, Samuele and Neimark, Daniel and Bar, Omri and Yamlahi, Amine and Hennighausen, Jakob and Wang, Xiaohan and Li, Rui and Liang, Long and Wang, Yuxian and Koju, Saurabh and Bhattarai, Binod and Jaspers, Tim and Mao, Zhehua and Wijekoon, Anjana and Ma, Jun and Xu, Yinan and Weng, Zhilong and Okran, Ammar M. and Rashwan, Hatem A. and Shen, Boyang and Yang, Kaixiang and Zhang, Yutao and Wang, Hao and Consortium, 2024 CVS Challenge and Li, Quanzheng and Filicori, Filippo and Li, Xiang and Mascagni, Pietro and Hashimoto, Daniel A. and Rosman, Guy and Meireles, Ozanan and Padoy, Nicolas}</span><span class="p">,</span>
-  <span class="na">year</span> <span class="p">=</span> <span class="s">{2026}</span><span class="p">,</span>
-  <span class="na">eprint</span> <span class="p">=</span> <span class="s">{2509.17100}</span><span class="p">,</span>
-  <span class="na">archiveprefix</span> <span class="p">=</span> <span class="s">{arXiv}</span><span class="p">,</span>
-  <span class="na">primaryclass</span> <span class="p">=</span> <span class="s">{cs.CV}</span><span class="p">,</span>
-<span class="p">}</span></code></pre></figure> </div> </div> </div> </li> </ol> </div> </article> </div> </div> <footer class="sticky-bottom mt-5" role="contentinfo"> <div class="container"> © Copyright 2026 Saurabh Koju. Powered by <a href="https://jekyllrb.com/" target="_blank" rel="external nofollow noopener">Jekyll</a> with <a href="https://github.com/alshedivat/al-folio" rel="external nofollow noopener" target="_blank">al-folio</a> theme. Hosted by <a href="https://pages.github.com/" target="_blank" rel="external nofollow noopener">GitHub Pages</a>. Photos from <a href="https://unsplash.com" target="_blank" rel="external nofollow noopener">Unsplash</a>. Last updated: December 17, 2026. </div> </footer> <script src="https://cdn.jsdelivr.net/npm/jquery@3.6.0/dist/jquery.min.js" integrity="sha256-/xUj+3OJU5yExlq6GSYGSHk7tPXikynS7ogEvDej/m4=" crossorigin="anonymous"></script> <script src="/assets/js/bootstrap.bundle.min.js"></script> <script src="https://cdn.jsdelivr.net/npm/mdbootstrap@4.20.0/js/mdb.min.js" integrity="sha256-NdbiivsvWt7VYCt6hYNT3h/th9vSTL4EDWeGs5SN3DA=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/masonry-layout@4.2.2/dist/masonry.pkgd.min.js" integrity="sha256-Nn1q/fx0H7SNLZMQ5Hw5JLaTRZp0yILA/FRexe19VdI=" crossorigin="anonymous"></script> <script defer src="https://cdn.jsdelivr.net/npm/imagesloaded@5.0.0/imagesloaded.pkgd.min.js" integrity="sha256-htrLFfZJ6v5udOG+3kNLINIKh2gvoKqwEhHYfTTMICc=" crossorigin="anonymous"></script> <script defer src="/assets/js/masonry.js?a0db7e5d5c70cc3252b3138b0c91dcaf" type="text/javascript"></script> <script defer src="https://cdn.jsdelivr.net/npm/medium-zoom@1.1.0/dist/medium-zoom.min.js" integrity="sha256-ZgMyDAIYDYGxbcpJcfUnYwNevG/xi9OHKaR/8GK+jWc=" crossorigin="anonymous"></script> <script defer src="/assets/js/zoom.js?85ddb88934d28b74e78031fd54cf8308"></script> <script src="/assets/js/no_defer.js?2781658a0a2b13ed609542042a859126"></script> <script defer src="/assets/js/common.js?e0514a05c5c95ac1a93a8dfd5249b92e"></script> <script defer src="/assets/js/copy_code.js?c8a01c11a92744d44b093fc3bda915df" type="text/javascript"></script> <script defer src="/assets/js/jupyter_new_tab.js?d9f17b6adc2311cbabd747f4538bb15f"></script> <script async src="https://d1bxh8uas1mnw7.cloudfront.net/assets/embed.js"></script> <script async src="https://badge.dimensions.ai/badge.js"></script> <script defer type="text/javascript" id="MathJax-script" src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-mml-chtml.js" integrity="sha256-MASABpB4tYktI2Oitl4t+78w/lyA+D7b/s9GEP0JOGI=" crossorigin="anonymous"></script> <script src="/assets/js/mathjax-setup.js?a5bb4e6a542c546dd929b24b8b236dfd"></script> <script defer src="https://cdnjs.cloudflare.com/polyfill/v3/polyfill.min.js?features=es6" crossorigin="anonymous"></script> <script async src="https://www.googletagmanager.com/gtag/js?id=G-90SW1342MF"></script> <script>
-    window.dataLayer = window.dataLayer || [];
-    function gtag() {
-      dataLayer.push(arguments);
-    }
-    gtag('js', new Date());
+<!DOCTYPE html><html lang="en"> <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Saurabh Koju</title><meta name="description" content="Master’s student in Artificial Intelligence &#38; Machine Learning at TU Darmstadt. Researching world models, generative modeling, and information theory."><meta name="author" content="Saurabh Koju"><link rel="canonical" href="https://saurabhkoju.com.np/"><meta property="og:title" content="Saurabh Koju"><meta property="og:description" content="Master’s student in Artificial Intelligence &#38; Machine Learning at TU Darmstadt. Researching world models, generative modeling, and information theory."><meta property="og:type" content="website"><meta property="og:url" content="https://saurabhkoju.com.np/"><link rel="alternate" type="application/rss+xml" title="Saurabh Koju — Blog" href="/feed.xml"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400;1,6..72,500&display=swap" rel="stylesheet"><script async src="https://www.googletagmanager.com/gtag/js?id=G-90SW1342MF"></script><script>(function(){const gaId = "G-90SW1342MF";
 
-    gtag('config', 'G-90SW1342MF');
-  </script> <script defer src="/assets/js/google-analytics-setup.js"></script> <script defer src="/assets/js/progress-bar.js?2f30e0e6801ea8f5036fa66e1ab0a71a" type="text/javascript"></script> <script src="/assets/js/vanilla-back-to-top.min.js?f40d453793ff4f64e238e420181a1d17"></script> <script>
-    addBackToTop();
-  </script> <script type="module" src="/assets/js/search/ninja-keys.min.js?a3446f084dcaecc5f75aa1757d087dcf"></script> <ninja-keys hidebreadcrumbs noautoloadmdicons placeholder="Type to start searching"></ninja-keys> <script src="/assets/js/search-setup.js?6c304f7b1992d4b60f7a07956e52f04a"></script> <script src="/assets/js/search-data.js"></script> <script src="/assets/js/shortcut-key.js?6f508d74becd347268a7f822bca7309d"></script> </body> </html>
+            window.dataLayer = window.dataLayer || [];
+            function gtag() {
+              dataLayer.push(arguments);
+            }
+            gtag('js', new Date());
+            gtag('config', gaId);
+          })();</script><link rel="stylesheet" href="/_astro/_slug_.t7InPSpd.css"></head> <body> <header class="site-header"> <div class="container"> <nav class="site-nav" aria-label="Main navigation"> <a href="/" class="site-brand site-brand--home" aria-hidden="true" tabindex="-1"> Saurabh Koju </a> <ul class="nav-links"> <li> <a href="/" aria-current="page"> Home </a> </li><li> <a href="/blog/"> Blog </a> </li> </ul> </nav> </div> </header> <main> <div class="container">   <section class="hero" aria-label="Introduction"> <div class="hero-bio"> <h1 class="hero-name">Saurabh Koju</h1> <p>
+Hello! I am a Master&rsquo;s student in Artificial Intelligence &amp;
+        Machine Learning at TU Darmstadt. I previously worked as a research
+        assistant at  <a href="https://www.naamii.org.np/" target="_blank" rel="noopener noreferrer">
+NAAMII
+</a> 
+under the supervision of Dr. Binod Bhattarai at the Multimodal Learning
+        Lab.
+</p> <p>
+My current research interests include world models, information theory,
+        and generative modeling. Recently, I&rsquo;ve been working on using
+        discrete diffusion models for RNA sequence generation. I enjoy exploring
+        the theoretical aspects of machine learning, particularly in information
+        theory, generalization, and robustness.
+</p> <p class="hero-interests"> <strong>Research Interests:</strong> World Models, Generalization and
+        Robustness, Information Theory, Generative Modeling
+</p> <nav class="hero-links" aria-label="Profile links"> <a href="mailto:kojusaurabh@gmail.com"> Email </a> <span class="sep">/</span><a href="https://scholar.google.com/citations?user=zl1ICLIAAAAJ" target="_blank" rel="noopener noreferrer"> Google Scholar </a> <span class="sep">/</span><a href="https://github.com/SaurabhKoju" target="_blank" rel="noopener noreferrer"> GitHub </a> <span class="sep">/</span><a href="/assets/pdf/CV.pdf" target="_blank" rel="noopener noreferrer"> CV </a>  </nav> </div> </section>  <figure class="epigraph"> <blockquote>&ldquo;Lord! Give us weak eyes for things of no account, and eyes of full clarity in all your truth&rdquo;</blockquote> <figcaption>
+&mdash; Søren Kierkegaard  </figcaption> </figure>  <section class="section" aria-labelledby="writing-heading"> <div class="section-head"> <h2 id="writing-heading" class="section-title">Writing</h2> <a href="/blog/" class="section-more">all posts &rarr;</a> </div> <ul class="writing-list"> <li class="writing-row"> <span class="writing-date">Dec 2026</span> <div> <a href="/blog/2026/bregman/" class="writing-title"> Bregman Divergence </a> <span class="writing-desc">  
+&mdash; A brief look at a powerful tool </span> </div> </li><li class="writing-row"> <span class="writing-date">Oct 2026</span> <div> <a href="/blog/2026/quaternions/" class="writing-title"> Quaternions </a> <span class="writing-desc">  
+&mdash; A Linear Algebraic Approach to Quaternions </span> </div> </li><li class="writing-row"> <span class="writing-date">Jun 2025</span> <div> <a href="/blog/2025/flows/" class="writing-title"> Flow Matching </a> <span class="writing-desc">  
+&mdash; An Introduction to Flow Matching </span> </div> </li> </ul> </section>  <section class="section" aria-labelledby="publications-heading"> <div class="section-head"> <h2 id="publications-heading" class="section-title">Publications</h2> <a href="/publications/" class="section-more">all &rarr;</a> </div> <p class="section-note">
+First-author papers are  <span class="highlight-swatch">highlighted</span>. * denotes equal
+      contribution.
+</p> <div class="pub-list"> <article id="koju2027surgtransfer" class="pub-item pub-item--highlighted"> <button type="button" class="pub-media-btn" data-lightbox-src="/assets/img/publication_preview/surgtransfer.png" data-lightbox-alt="SurgTransfer: Multi-Step Latent Action Modeling for Action Transfer in Surgical World Model" aria-label="View figure for SurgTransfer: Multi-Step Latent Action Modeling for Action Transfer in Surgical World Model"> <img src="/assets/img/publication_preview/surgtransfer.png" alt="SurgTransfer: Multi-Step Latent Action Modeling for Action Transfer in Surgical World Model" loading="lazy"> </button> <div class="pub-info"> <h3 class="pub-title"> <a href="https://arxiv.org/abs/2611.05443v1" target="_blank" rel="noopener noreferrer"> SurgTransfer: Multi-Step Latent Action Modeling for Action Transfer in Surgical World Model </a> </h3> <div class="pub-authors"> <strong>Saurabh Koju*</strong>, Love Panta*, Deepak Thapa, Rudra P. K. Poudel, Prajwal Ghimire, Angus Watson, Yash Raj Shrestha, Prashnna Kumar Gyawali, Binod Bhattarai </div> <div class="pub-venue"> <em>IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)</em>, 2027 </div> <div class="pub-links"> <a href="https://arxiv.org/abs/2611.05443v1" target="_blank" rel="noopener noreferrer"> arXiv </a> <span class="sep">/</span><a href="https://github.com/bhattarailab/Surgical-Vision-World-Model" target="_blank" rel="noopener noreferrer"> code </a>  <span class="sep">/</span> <button type="button" class="pub-bib-btn" data-bib-toggle="bib-koju2027surgtransfer" aria-expanded="false" aria-controls="bib-koju2027surgtransfer">
+bib
+</button> </div> <p class="pub-summary">A multi-step latent action modeling framework that learns context-invariant, composable actions from unlabeled surgical videos and transfers them across novel surgical contexts.</p> <div id="bib-koju2027surgtransfer" class="pub-bibtex" hidden> <div class="pub-bibtex-bar"> <span>bibtex</span> <button type="button" class="pub-copy-btn" data-copy-bib>
+Copy
+</button> </div> <pre><code>@inproceedings{koju2027surgtransfer,
+  title={SurgTransfer: Multi-Step Latent Action Modeling for Action Transfer in Surgical World Model},
+  author={Koju, Saurabh and Panta, Love and Thapa, Deepak and Poudel, Rudra P. K. and Ghimire, Prajwal and Watson, Angus and Shrestha, Yash Raj and Gyawali, Prashnna Kumar and Bhattarai, Binod},
+  booktitle={Proceedings of the IEEE/CVF Winter Conference on Applications of Computer Vision (WACV)},
+  year={2027},
+  eprint={2611.05443},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV}
+}</code></pre> </div> </div> </article><article id="alapatt2026sagescriticalviewsafety" class="pub-item"> <button type="button" class="pub-media-btn" data-lightbox-src="/assets/img/publication_preview/challenge.png" data-lightbox-alt="The SAGES Critical View of Safety Challenge: A Global Benchmark for AI-Assisted Surgical Quality Assessment" aria-label="View figure for The SAGES Critical View of Safety Challenge: A Global Benchmark for AI-Assisted Surgical Quality Assessment"> <img src="/assets/img/publication_preview/challenge.png" alt="The SAGES Critical View of Safety Challenge: A Global Benchmark for AI-Assisted Surgical Quality Assessment" loading="lazy"> </button> <div class="pub-info"> <h3 class="pub-title"> <a href="https://arxiv.org/abs/2509.17100" target="_blank" rel="noopener noreferrer"> The SAGES Critical View of Safety Challenge: A Global Benchmark for AI-Assisted Surgical Quality Assessment </a> </h3> <div class="pub-authors">  <span class="authors-compact"> Deepak Alapatt, Jennifer Eckhoff, Zhiliang Lyu 
+, &hellip;, <strong>Saurabh Koju</strong> 
+, &hellip;  <button type="button" class="authors-toggle" data-expand-authors aria-expanded="false">
++37 authors
+</button> </span> <span class="authors-full" hidden> Deepak Alapatt, Jennifer Eckhoff, Zhiliang Lyu, Yutong Ban, Jean-Paul Mazellier, Sarah Choksi, Kunyi Yang, Po-Hsing Chiang, Noemi Zorzetti, Samuele Cannas, Daniel Neimark, Omri Bar, Amine Yamlahi, Jakob Hennighausen, Xiaohan Wang, Rui Li, Long Liang, Yuxian Wang, <strong>Saurabh Koju</strong>, Binod Bhattarai, Tim Jaspers, Zhehua Mao, Anjana Wijekoon, Jun Ma, Yinan Xu, Zhilong Weng, Ammar M. Okran, Hatem A. Rashwan, Boyang Shen, Kaixiang Yang, Yutao Zhang, Hao Wang, 2024 CVS Challenge Consortium, Quanzheng Li, Filippo Filicori, Xiang Li, Pietro Mascagni, Daniel A. Hashimoto, Guy Rosman, Ozanan Meireles, Nicolas Padoy  <button type="button" class="authors-toggle" data-collapse-authors>
+show fewer
+</button> </span>  </div> <div class="pub-venue"> <em>arXiv preprint</em>, 2026 </div> <div class="pub-links"> <a href="https://arxiv.org/abs/2509.17100" target="_blank" rel="noopener noreferrer"> arXiv </a>  <span class="sep">/</span> <button type="button" class="pub-bib-btn" data-bib-toggle="bib-alapatt2026sagescriticalviewsafety" aria-expanded="false" aria-controls="bib-alapatt2026sagescriticalviewsafety">
+bib
+</button> </div> <p class="pub-summary">A global benchmark across 54 institutions and 24 countries evaluating AI-assisted Critical View of Safety assessment in laparoscopic cholecystectomy.</p> <div id="bib-alapatt2026sagescriticalviewsafety" class="pub-bibtex" hidden> <div class="pub-bibtex-bar"> <span>bibtex</span> <button type="button" class="pub-copy-btn" data-copy-bib>
+Copy
+</button> </div> <pre><code>@misc{alapatt2026sagescriticalviewsafety,
+  title={The SAGES Critical View of Safety Challenge: A Global Benchmark for AI-Assisted Surgical Quality Assessment},
+  author={Deepak Alapatt and Jennifer Eckhoff and Zhiliang Lyu and Yutong Ban and Jean-Paul Mazellier and Sarah Choksi and Kunyi Yang and Po-Hsing Chiang and Noemi Zorzetti and Samuele Cannas and Daniel Neimark and Omri Bar and Amine Yamlahi and Jakob Hennighausen and Xiaohan Wang and Rui Li and Long Liang and Yuxian Wang and Saurabh Koju and Binod Bhattarai and Tim Jaspers and Zhehua Mao and Anjana Wijekoon and Jun Ma and Yinan Xu and Zhilong Weng and Ammar M. Okran and Hatem A. Rashwan and Boyang Shen and Kaixiang Yang and Yutao Zhang and Hao Wang and 2024 CVS Challenge Consortium and Quanzheng Li and Filippo Filicori and Xiang Li and Pietro Mascagni and Daniel A. Hashimoto and Guy Rosman and Ozanan Meireles and Nicolas Padoy},
+  year={2026},
+  eprint={2509.17100},
+  archivePrefix={arXiv},
+  primaryClass={cs.CV}
+}</code></pre> </div> </div> </article><article id="koju2025surgical" class="pub-item pub-item--highlighted"> <button type="button" class="pub-media-btn" data-lightbox-src="/assets/img/publication_preview/surg_wm.png" data-lightbox-alt="Surgical Vision World Model" aria-label="View figure for Surgical Vision World Model"> <img src="/assets/img/publication_preview/surg_wm.png" alt="Surgical Vision World Model" loading="lazy"> </button> <div class="pub-info"> <h3 class="pub-title"> <a href="https://arxiv.org/abs/2503.02904v2" target="_blank" rel="noopener noreferrer"> Surgical Vision World Model </a> </h3> <div class="pub-authors"> <strong>Saurabh Koju</strong>, Saurav Bastola, Prashant Shrestha, Sanskar Amgain, Yash Raj Shrestha, Rudra P. K. Poudel, Binod Bhattarai </div> <div class="pub-venue"> <em>MICCAI Workshop on Data Engineering in Medical Imaging (DEMI)</em>, 2025 </div> <div class="pub-links"> <a href="https://arxiv.org/abs/2503.02904v2" target="_blank" rel="noopener noreferrer"> arXiv </a> <span class="sep">/</span><a href="https://doi.org/10.1007/978-3-032-08009-7_1" target="_blank" rel="noopener noreferrer"> DOI </a>  <span class="sep">/</span> <button type="button" class="pub-bib-btn" data-bib-toggle="bib-koju2025surgical" aria-expanded="false" aria-controls="bib-koju2025surgical">
+bib
+</button> </div> <p class="pub-summary">Introduces SurgWM, an interactive surgical vision world model that infers latent actions directly from unlabeled surgical videos for action-controllable simulation.</p> <div id="bib-koju2025surgical" class="pub-bibtex" hidden> <div class="pub-bibtex-bar"> <span>bibtex</span> <button type="button" class="pub-copy-btn" data-copy-bib>
+Copy
+</button> </div> <pre><code>@inproceedings{koju2025surgical,
+  title={Surgical vision world model},
+  author={Koju, Saurabh and Bastola, Saurav and Shrestha, Prashant and Amgain, Sanskar and Shrestha, Yash Raj and Poudel, Rudra PK and Bhattarai, Binod},
+  booktitle={MICCAI Workshop on Data Engineering in Medical Imaging},
+  pages={1--10},
+  year={2025},
+  organization={Springer},
+  doi={10.1007/978-3-032-08009-7_1}
+}</code></pre> </div> </div> </article> </div> </section>  <section class="section" aria-labelledby="listening-heading"> <div class="section-head"> <h2 id="listening-heading" class="section-title">Listening</h2> <a href="https://www.last.fm/user/mithochiya" target="_blank" rel="noopener noreferrer" class="section-more">
+last.fm &nearr;
+</a> </div> <a id="listening-card" class="listening-card" href="https://www.last.fm/user/mithochiya" target="_blank" rel="noopener noreferrer" data-lfm-user="mithochiya" data-lb-user="mithochiya"> <div class="listening-art-wrap" id="listening-art-wrap"> <svg id="listening-art-fallback" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"> <path d="M9 18V5l12-2v13"></path> <circle cx="6" cy="18" r="3"></circle> <circle cx="18" cy="16" r="3"></circle> </svg> <img id="listening-art-img" class="listening-art" alt="" referrerpolicy="no-referrer" hidden> </div> <div class="listening-body"> <div class="listening-status"> <span id="listening-dot" class="listening-dot" aria-hidden="true"></span> <span id="listening-status-text">Checking Last.fm&hellip;</span> </div> <div id="listening-track" class="listening-track">
+View recent listening on Last.fm
+</div> <div id="listening-sub" class="listening-sub">@mithochiya</div> </div> </a> <script>
+  (function () {
+    const card = document.getElementById('listening-card');
+    if (!card) return;
+    const lfmUser = card.getAttribute('data-lfm-user');
+    const lbUser = card.getAttribute('data-lb-user');
+    if (!lfmUser) return;
+
+    const fallbackIcon = document.getElementById('listening-art-fallback');
+    const artImg = document.getElementById('listening-art-img');
+    const dot = document.getElementById('listening-dot');
+    const statusText = document.getElementById('listening-status-text');
+    const trackEl = document.getElementById('listening-track');
+    const subEl = document.getElementById('listening-sub');
+
+    const POLL_MS = 25000;
+    const MIN_REFRESH_MS = 8000;
+    const OBSESSION_TTL_MS = 10 * 60 * 1000;
+    const PLACEHOLDER_HASH = '2a96cbd8b46e442fc41c2b86b821562f';
+    const LFM_PROFILE = `https://www.last.fm/user/${encodeURIComponent(lfmUser)}`;
+
+    let currentArtKey = '';
+    let lastFetchedAt = 0;
+    let hasLoadedOnce = false;
+    let obsessionCache = { track: null, fetchedAt: 0 };
+    const artUrlCache = new Map();
+
+    function lastFmTrackUrl(artist, title) {
+      if (!artist || !title) return LFM_PROFILE;
+      const enc = (s) => encodeURIComponent(s).replace(/%20/g, '+');
+      return `https://www.last.fm/music/${enc(artist)}/_/${enc(title)}`;
+    }
+
+    function formatRelativeTime(unixSec) {
+      const diffSec = Math.max(0, Math.floor(Date.now() / 1000) - unixSec);
+      if (diffSec < 60) return 'just now';
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      if (days < 14) return `${days}d ago`;
+      return new Date(unixSec * 1000).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      });
+    }
+
+    function showFallbackArt() {
+      currentArtKey = '';
+      if (artImg) {
+        artImg.hidden = true;
+        artImg.removeAttribute('src');
+      }
+      if (fallbackIcon) fallbackIcon.hidden = false;
+    }
+
+    function loadImageUrl(url) {
+      return new Promise((resolve, reject) => {
+        if (!url || url.includes(PLACEHOLDER_HASH)) {
+          reject(new Error('Invalid art URL'));
+          return;
+        }
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => resolve(url);
+        img.onerror = () => reject(new Error('Image load failed'));
+        img.src = url;
+      });
+    }
+
+    async function fetchItunesArt(artist, title) {
+      try {
+        const term = encodeURIComponent(`${artist} ${title}`.trim());
+        const res = await fetch(
+          `https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=1`
+        );
+        if (!res.ok) return '';
+        const data = await res.json();
+        const item = data && data.results && data.results[0];
+        const raw = item && (item.artworkUrl100 || item.artworkUrl60);
+        return raw ? raw.replace(/\/\d+x\d+bb\./, '/300x300bb.') : '';
+      } catch {
+        return '';
+      }
+    }
+
+    async function resolveArtwork({
+      directUrl,
+      caaReleaseMbid,
+      caaId,
+      releaseMbid,
+      artist,
+      title,
+    }) {
+      const cacheKey = `${directUrl || caaReleaseMbid || releaseMbid || ''}|${artist}|${title}`;
+      if (artUrlCache.has(cacheKey)) {
+        return artUrlCache.get(cacheKey);
+      }
+
+      const candidates = [];
+      if (directUrl && !directUrl.includes(PLACEHOLDER_HASH)) {
+        candidates.push(directUrl);
+        if (directUrl.includes('lastfm-img.freetls.fastly.net')) {
+          candidates.push(
+            directUrl.replace(
+              'lastfm-img.freetls.fastly.net',
+              'lastfm.freetls.fastly.net'
+            )
+          );
+        }
+      }
+      if (caaReleaseMbid && caaId) {
+        candidates.push(
+          `https://archive.org/download/mbid-${caaReleaseMbid}/mbid-${caaReleaseMbid}-${caaId}_thumb250.jpg`
+        );
+      }
+      if (caaReleaseMbid) {
+        candidates.push(
+          `https://coverartarchive.org/release/${caaReleaseMbid}/front-250`
+        );
+      }
+      if (releaseMbid && releaseMbid !== caaReleaseMbid) {
+        candidates.push(
+          `https://coverartarchive.org/release/${releaseMbid}/front-250`
+        );
+      }
+
+      for (const url of candidates) {
+        try {
+          const okUrl = await loadImageUrl(url);
+          artUrlCache.set(cacheKey, okUrl);
+          return okUrl;
+        } catch {
+          // Try next candidate
+        }
+      }
+
+      if (artist || title) {
+        const itunesUrl = await fetchItunesArt(artist, title);
+        if (itunesUrl) {
+          try {
+            const okUrl = await loadImageUrl(itunesUrl);
+            artUrlCache.set(cacheKey, okUrl);
+            return okUrl;
+          } catch {
+            // Fall through to icon
+          }
+        }
+      }
+
+      artUrlCache.set(cacheKey, '');
+      return '';
+    }
+
+    async function renderTrack(info) {
+      hasLoadedOnce = true;
+
+      card.setAttribute(
+        'href',
+        info.url || lastFmTrackUrl(info.artist, info.title)
+      );
+
+      dot.classList.remove('listening-dot--live', 'listening-dot--obsession');
+      if (info.mode === 'live') {
+        dot.classList.add('listening-dot--live');
+      } else if (info.mode === 'obsession') {
+        dot.classList.add('listening-dot--obsession');
+      }
+
+      statusText.textContent = info.label;
+      trackEl.textContent = info.title;
+
+      subEl.textContent = '';
+      if (info.artist) {
+        const artistSpan = document.createElement('span');
+        artistSpan.textContent = info.artist;
+        subEl.appendChild(artistSpan);
+      }
+      if (info.album) {
+        if (info.artist) subEl.appendChild(document.createTextNode(' · '));
+        const albumSpan = document.createElement('span');
+        albumSpan.className = 'listening-album';
+        albumSpan.textContent = info.album;
+        subEl.appendChild(albumSpan);
+      }
+
+      const artKey = `${info.title}|${info.artist}|${info.album || ''}`;
+      if (artKey === currentArtKey && artImg && !artImg.hidden) {
+        return;
+      }
+
+      const artUrl = await resolveArtwork(info);
+      if (artUrl && artImg) {
+        currentArtKey = artKey;
+        artImg.alt = info.album ? `${info.album} cover` : `${info.title} cover`;
+        artImg.src = artUrl;
+        artImg.hidden = false;
+        if (fallbackIcon) fallbackIcon.hidden = true;
+      } else {
+        showFallbackArt();
+      }
+    }
+
+    async function fetchLastFmLatest() {
+      try {
+        const res = await fetch(
+          `https://lastfm-last-played.biancarosa.com.br/${encodeURIComponent(lfmUser)}/latest-song?_=${Date.now()}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) return null;
+        const data = await res.json();
+        const track = data && data.track;
+        if (!track || !track.name) return null;
+
+        const images = Array.isArray(track.image) ? track.image : [];
+        const picked =
+          images.find((i) => i.size === 'large' && i['#text']) ||
+          images.find((i) => i.size === 'extralarge' && i['#text']) ||
+          images.find((i) => i.size === 'medium' && i['#text']) ||
+          images.find((i) => i['#text']);
+
+        const isPlaying =
+          track['@attr'] && track['@attr'].nowplaying === 'true';
+
+        return {
+          isPlaying,
+          uts: track.date && track.date.uts ? Number(track.date.uts) : 0,
+          title: track.name,
+          artist: (track.artist && track.artist['#text']) || '',
+          album: (track.album && track.album['#text']) || '',
+          directUrl: picked ? picked['#text'] : '',
+          url: track.url || lastFmTrackUrl(
+            (track.artist && track.artist['#text']) || '',
+            track.name
+          ),
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function extractLbTrack(listen) {
+      const meta = listen && listen.track_metadata;
+      if (!meta || !meta.track_name) return null;
+      const add = meta.additional_info || {};
+      const map = meta.mbid_mapping || {};
+      const artist = meta.artist_name || '';
+      const title = meta.track_name;
+      return {
+        title,
+        artist,
+        album: meta.release_name || '',
+        caaReleaseMbid: map.caa_release_mbid || '',
+        caaId: map.caa_id || '',
+        releaseMbid:
+          map.release_mbid || add.release_mbid || add.lastfm_release_mbid || '',
+        url: lastFmTrackUrl(artist, title),
+      };
+    }
+
+    async function fetchLbWeeklyTopTrack() {
+      if (!lbUser) return null;
+
+      const now = Date.now();
+      if (obsessionCache.track && now - obsessionCache.fetchedAt < OBSESSION_TTL_MS) {
+        return obsessionCache.track;
+      }
+
+      // 1. Precomputed weekly stats from ListenBrainz
+      for (const range of ['this_week', 'week']) {
+        try {
+          const res = await fetch(
+            `https://api.listenbrainz.org/1/stats/user/${encodeURIComponent(lbUser)}/recordings?range=${range}&count=1`,
+            { cache: 'no-store' }
+          );
+          if (res.status === 200) {
+            const data = await res.json();
+            const rec =
+              data &&
+              data.payload &&
+              Array.isArray(data.payload.recordings) &&
+              data.payload.recordings[0];
+            if (rec && rec.track_name) {
+              const artist = rec.artist_name || '';
+              const title = rec.track_name;
+              const found = {
+                title,
+                artist,
+                album: rec.release_name || '',
+                caaReleaseMbid: rec.caa_release_mbid || '',
+                caaId: rec.caa_id || '',
+                releaseMbid: rec.release_mbid || '',
+                url: lastFmTrackUrl(artist, title),
+              };
+              obsessionCache = { track: found, fetchedAt: now };
+              return found;
+            }
+          }
+        } catch {
+          // Try next range
+        }
+      }
+
+      // 2. Fallback: tally the last 7 days of ListenBrainz listens directly
+      const sevenDaysAgo = Math.floor(now / 1000) - 7 * 86400;
+      try {
+        const res = await fetch(
+          `https://api.listenbrainz.org/1/user/${encodeURIComponent(lbUser)}/listens?min_ts=${sevenDaysAgo}&count=100`,
+          { cache: 'no-store' }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const listens = (data && data.payload && data.payload.listens) || [];
+          if (listens.length > 0) {
+            const counts = new Map();
+            for (const item of listens) {
+              const parsed = extractLbTrack(item);
+              if (!parsed) continue;
+              const key = `${parsed.artist.toLowerCase()}::${parsed.title.toLowerCase()}`;
+              const ts = Number(item.listened_at || 0);
+              const prev = counts.get(key);
+              if (!prev) {
+                counts.set(key, { count: 1, latestTs: ts, track: parsed });
+              } else {
+                prev.count += 1;
+                if (ts > prev.latestTs) prev.latestTs = ts;
+                if (!prev.track.caaReleaseMbid && parsed.caaReleaseMbid) {
+                  prev.track = parsed;
+                }
+              }
+            }
+
+            let best = null;
+            for (const entry of counts.values()) {
+              if (
+                !best ||
+                entry.count > best.count ||
+                (entry.count === best.count && entry.latestTs > best.latestTs)
+              ) {
+                best = entry;
+              }
+            }
+
+            if (best && best.track) {
+              obsessionCache = { track: best.track, fetchedAt: now };
+              return best.track;
+            }
+          }
+        }
+      } catch {
+        // Ignore network errors
+      }
+
+      return null;
+    }
+
+    async function refresh(force) {
+      const now = Date.now();
+      if (!force && now - lastFetchedAt < MIN_REFRESH_MS) return;
+      lastFetchedAt = now;
+
+      // 1. Check Last.fm first for live "Now playing"
+      const lfm = await fetchLastFmLatest();
+      if (lfm && lfm.isPlaying) {
+        await renderTrack({
+          ...lfm,
+          label: 'Now playing',
+          mode: 'live',
+        });
+        return;
+      }
+
+      // 2. Not playing: get weekly top track ("Current obsession") from ListenBrainz
+      const obsession = await fetchLbWeeklyTopTrack();
+      if (obsession) {
+        await renderTrack({
+          ...obsession,
+          label: 'Current obsession',
+          mode: 'obsession',
+        });
+        return;
+      }
+
+      // 3. Fallback to Last.fm last played while ListenBrainz finishes importing
+      if (lfm) {
+        await renderTrack({
+          ...lfm,
+          label: lfm.uts
+            ? `Last played · ${formatRelativeTime(lfm.uts)}`
+            : 'Recently played',
+          mode: 'idle',
+        });
+        return;
+      }
+
+      if (!hasLoadedOnce) {
+        statusText.textContent = 'Last.fm';
+        trackEl.textContent = 'Recent listening';
+        subEl.textContent = `last.fm/user/${lfmUser}`;
+        showFallbackArt();
+      }
+    }
+
+    refresh(true);
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refresh(true);
+      }
+    }, POLL_MS);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refresh(false);
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      refresh(false);
+    });
+  })();
+</script> </section>  <div class="thoughts-nudge"> <a href="/thoughts/">thoughts</a> &mdash; more personal notes &amp;
+    reflections
+</div> <dialog id="figure-lightbox" class="figure-lightbox" aria-label="Figure preview"> <img id="figure-lightbox-img" src="" alt=""> <div class="lightbox-caption"> <span id="figure-lightbox-caption"></span> <button type="button" id="figure-lightbox-close" class="lightbox-close">
+Close
+</button> </div> </dialog> <script>
+  (function () {
+    // BibTeX drawer toggles
+    document.querySelectorAll('[data-bib-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-bib-toggle');
+        const box = targetId && document.getElementById(targetId);
+        if (!box) return;
+        const willOpen = box.hasAttribute('hidden');
+        if (willOpen) {
+          box.removeAttribute('hidden');
+        } else {
+          box.setAttribute('hidden', '');
+        }
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
+    });
+
+    // Copy BibTeX buttons
+    document.querySelectorAll('[data-copy-bib]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const container = btn.closest('.pub-bibtex');
+        const code = container && container.querySelector('code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code.textContent || '');
+          const orig = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1500);
+        } catch {
+          // Fallback no-op if clipboard unavailable
+        }
+      });
+    });
+
+    // Expand / collapse long author lists
+    document.querySelectorAll('[data-expand-authors]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const parent = btn.closest('.pub-authors');
+        if (!parent) return;
+        const compact = parent.querySelector('.authors-compact');
+        const full = parent.querySelector('.authors-full');
+        if (compact && full) {
+          compact.setAttribute('hidden', '');
+          full.removeAttribute('hidden');
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-collapse-authors]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const parent = btn.closest('.pub-authors');
+        if (!parent) return;
+        const compact = parent.querySelector('.authors-compact');
+        const full = parent.querySelector('.authors-full');
+        if (compact && full) {
+          full.setAttribute('hidden', '');
+          compact.removeAttribute('hidden');
+        }
+      });
+    });
+
+    // Figure zoom lightbox
+    const dialog = document.getElementById('figure-lightbox');
+    const dialogImg = document.getElementById('figure-lightbox-img');
+    const dialogCap = document.getElementById('figure-lightbox-caption');
+    const dialogClose = document.getElementById('figure-lightbox-close');
+
+    if (dialog && dialogImg && dialogCap) {
+      document.querySelectorAll('[data-lightbox-src]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const src = btn.getAttribute('data-lightbox-src') || '';
+          const alt = btn.getAttribute('data-lightbox-alt') || '';
+          dialogImg.setAttribute('src', src);
+          dialogImg.setAttribute('alt', alt);
+          dialogCap.textContent = alt;
+          dialog.showModal();
+        });
+      });
+
+      if (dialogClose) {
+        dialogClose.addEventListener('click', () => dialog.close());
+      }
+
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    }
+  })();
+</script>  </div> </main> <footer class="site-footer"> <div class="container"> <div class="footer-inner"> <span>&copy; 2026 Saurabh Koju</span> <div class="footer-links"> <a href="/feed.xml">RSS</a> <a href="mailto:kojusaurabh@gmail.com">Email</a> </div> </div> </div> </footer> </body></html>
