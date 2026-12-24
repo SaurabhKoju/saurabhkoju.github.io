@@ -1,6 +1,7 @@
 ---
 import { getCollection, render } from 'astro:content';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import BregmanViz from '../../components/BregmanViz.astro';
 
 export async function getStaticPaths() {
   const posts = await getCollection('blog', ({ data }) => !data.draft);
@@ -87,6 +88,8 @@ const formattedDate = post.data.date.toLocaleDateString('en-US', {
       </div>
     </article>
   </div>
+
+  {post.data.slug === '2026/bregman' && <BregmanViz />}
 
   <script is:inline>
     (function () {

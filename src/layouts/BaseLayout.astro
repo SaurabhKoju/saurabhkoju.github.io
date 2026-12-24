@@ -2,6 +2,7 @@
 import 'katex/dist/katex.min.css';
 import '../styles/global.css';
 import { SITE } from '../data/site';
+import PostHoverPreview from '../components/PostHoverPreview.astro';
 
 interface Props {
   title?: string;
@@ -143,5 +144,7 @@ const currentYear = new Date().getFullYear();
         </div>
       </div>
     </footer>
+
+    <PostHoverPreview />
   </body>
 </html>

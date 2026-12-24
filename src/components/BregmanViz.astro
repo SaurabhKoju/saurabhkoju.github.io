@@ -1,0 +1,535 @@
+<template id="bregman-viz-template">
+  <figure class="bregman-viz" aria-label="Interactive Bregman divergence visualization">
+    <div class="bregman-controls">
+      <div class="bregman-tabs" role="tablist" aria-label="Convex generator function">
+        <button type="button" class="bregman-tab is-active" data-fn="quad" role="tab" aria-selected="true">
+          &phi;(x) = x&sup2;
+        </button>
+        <button type="button" class="bregman-tab" data-fn="kl" role="tab" aria-selected="false">
+          &phi;(x) = x log x
+        </button>
+        <button type="button" class="bregman-tab" data-fn="exp" role="tab" aria-selected="false">
+          &phi;(x) = e<sup>x</sup>
+        </button>
+      </div>
+      <button type="button" class="bregman-swap" data-swap title="Swap u and v to see asymmetry">
+        Swap u &harr; v
+      </button>
+    </div>
+
+    <div class="bregman-canvas-wrap">
+      <svg
+        class="bregman-svg"
+        viewBox="0 0 640 330"
+        role="img"
+        aria-label="Graph of convex function phi(x), tangent line at v, and vertical Bregman divergence gap at u"
+      >
+        <g data-grid></g>
+        <g data-axes></g>
+        <!-- Soft highlight ribbon under the vertical gap -->
+        <line data-drop-v class="bv-drop bv-drop--v" />
+        <line data-drop-u class="bv-drop bv-drop--u" />
+        <!-- Tangent line L_v(x) -->
+        <line data-tangent class="bv-tangent" />
+        <!-- Strictly convex curve phi(x) -->
+        <path data-curve class="bv-curve" />
+        <!-- Vertical Bregman gap D_phi(u, v) -->
+        <line data-gap class="bv-gap" />
+        <line data-gap-cap-top class="bv-gap-cap" />
+        <line data-gap-cap-bot class="bv-gap-cap" />
+        <!-- Linear extrapolation point (u, L_v(u)) -->
+        <circle data-pt-lin r="4.5" class="bv-pt-lin" />
+        <!-- Draggable handles -->
+        <g data-handle="v" class="bv-handle bv-handle--v" tabindex="0" role="slider" aria-label="Point v (tangent anchor)">
+          <circle class="bv-hit" r="18" />
+          <circle class="bv-ring" r="9" />
+          <circle class="bv-dot" r="5.5" />
+        </g>
+        <g data-handle="u" class="bv-handle bv-handle--u" tabindex="0" role="slider" aria-label="Point u (evaluation point)">
+          <circle class="bv-hit" r="18" />
+          <circle class="bv-ring" r="9" />
+          <circle class="bv-dot" r="5.5" />
+        </g>
+        <!-- Inline annotations -->
+        <text data-label-curve class="bv-label bv-label--curve">&phi;(x)</text>
+        <text data-label-tangent class="bv-label bv-label--tangent">tangent at v</text>
+        <text data-label-gap class="bv-label bv-label--gap">D<tspan dy="3" font-size="10">&phi;</tspan><tspan dy="-3">(u, v)</tspan></text>
+        <text data-label-u class="bv-axis-tag bv-axis-tag--u">u</text>
+        <text data-label-v class="bv-axis-tag bv-axis-tag--v">v</text>
+      </svg>
+    </div>
+
+    <div class="bregman-readout">
+      <div class="bregman-metrics">
+        <span class="bv-metric"><span class="bv-swatch bv-swatch--u"></span>u = <strong data-val-u></strong></span>
+        <span class="bv-metric"><span class="bv-swatch bv-swatch--v"></span>v = <strong data-val-v></strong></span>
+      </div>
+      <div class="bregman-result">
+        D<sub>&phi;</sub>(u, v) = <strong data-val-div></strong>
+      </div>
+    </div>
+
+    <figcaption class="bregman-caption">
+      Drag <strong>u</strong> or <strong>v</strong> directly along the curve.
+    </figcaption>
+  </figure>
+</template>
+
+<script is:inline>
+  (function () {
+    const mount = document.getElementById('bregman-viz-mount');
+    const tpl = document.getElementById('bregman-viz-template');
+    if (!mount || !tpl) return;
+
+    mount.appendChild(tpl.content.cloneNode(true));
+    const root = mount.querySelector('.bregman-viz');
+    if (!root) return;
+
+    const svg = root.querySelector('.bregman-svg');
+    const gridG = root.querySelector('[data-grid]');
+    const axesG = root.querySelector('[data-axes]');
+    const curvePath = root.querySelector('[data-curve]');
+    const tangentLine = root.querySelector('[data-tangent]');
+    const dropV = root.querySelector('[data-drop-v]');
+    const dropU = root.querySelector('[data-drop-u]');
+    const gapLine = root.querySelector('[data-gap]');
+    const gapCapTop = root.querySelector('[data-gap-cap-top]');
+    const gapCapBot = root.querySelector('[data-gap-cap-bot]');
+    const ptLin = root.querySelector('[data-pt-lin]');
+    const handleU = root.querySelector('[data-handle="u"]');
+    const handleV = root.querySelector('[data-handle="v"]');
+    const labelCurve = root.querySelector('[data-label-curve]');
+    const labelTangent = root.querySelector('[data-label-tangent]');
+    const labelGap = root.querySelector('[data-label-gap]');
+    const labelU = root.querySelector('[data-label-u]');
+    const labelV = root.querySelector('[data-label-v]');
+
+    const valU = root.querySelector('[data-val-u]');
+    const valV = root.querySelector('[data-val-v]');
+    const valDiv = root.querySelector('[data-val-div]');
+
+    const W = 640;
+    const H = 330;
+    const PAD = { top: 24, right: 26, bottom: 42, left: 46 };
+    const plotW = W - PAD.left - PAD.right;
+    const plotH = H - PAD.top - PAD.bottom;
+
+    const GENERATORS = {
+      quad: {
+        name: 'φ(x) = x²',
+        xMin: -2.2,
+        xMax: 2.2,
+        yMin: -1.4,
+        yMax: 4.8,
+        domMin: -1.95,
+        domMax: 1.95,
+        initU: 1.45,
+        initV: -0.45,
+        f: (x) => x * x,
+        df: (x) => 2 * x,
+        xTicks: [-2, -1, 0, 1, 2],
+        yTicks: [-1, 0, 1, 2, 3, 4],
+      },
+      kl: {
+        name: 'φ(x) = x log x',
+        xMin: 0.0,
+        xMax: 3.1,
+        yMin: -1.1,
+        yMax: 3.5,
+        domMin: 0.14,
+        domMax: 2.85,
+        initU: 2.25,
+        initV: 0.55,
+        f: (x) => x * Math.log(x),
+        df: (x) => Math.log(x) + 1,
+        xTicks: [0.5, 1, 1.5, 2, 2.5, 3],
+        yTicks: [-1, 0, 1, 2, 3],
+      },
+      exp: {
+        name: 'φ(x) = eˣ',
+        xMin: -1.4,
+        xMax: 2.1,
+        yMin: -1.2,
+        yMax: 7.4,
+        domMin: -1.2,
+        domMax: 1.88,
+        initU: 1.55,
+        initV: 0.25,
+        f: (x) => Math.exp(x),
+        df: (x) => Math.exp(x),
+        xTicks: [-1, 0, 1, 2],
+        yTicks: [0, 2, 4, 6],
+      },
+    };
+
+    let currentKey = 'quad';
+    let state = { u: GENERATORS.quad.initU, v: GENERATORS.quad.initV };
+    let dragging = null;
+
+    function sx(x, cfg) {
+      return PAD.left + ((x - cfg.xMin) / (cfg.xMax - cfg.xMin)) * plotW;
+    }
+
+    function sy(y, cfg) {
+      return PAD.top + (1 - (y - cfg.yMin) / (cfg.yMax - cfg.yMin)) * plotH;
+    }
+
+    function invX(px, cfg) {
+      return cfg.xMin + ((px - PAD.left) / plotW) * (cfg.xMax - cfg.xMin);
+    }
+
+    function clamp(val, lo, hi) {
+      return Math.max(lo, Math.min(hi, val));
+    }
+
+    function svgEl(tag, attrs) {
+      const el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) {
+        el.setAttribute(k, String(v));
+      }
+      return el;
+    }
+
+    function drawStaticChrome(cfg) {
+      gridG.textContent = '';
+      axesG.textContent = '';
+
+      // Vertical grid & x-axis ticks
+      for (const tx of cfg.xTicks) {
+        const px = sx(tx, cfg);
+        gridG.appendChild(
+          svgEl('line', {
+            x1: px,
+            y1: PAD.top,
+            x2: px,
+            y2: PAD.top + plotH,
+            class: 'bv-grid',
+          })
+        );
+        const t = svgEl('text', {
+          x: px,
+          y: PAD.top + plotH + 17,
+          class: 'bv-tick',
+          'text-anchor': 'middle',
+        });
+        t.textContent = String(tx);
+        axesG.appendChild(t);
+      }
+
+      // Horizontal grid & y-axis ticks
+      for (const ty of cfg.yTicks) {
+        const py = sy(ty, cfg);
+        gridG.appendChild(
+          svgEl('line', {
+            x1: PAD.left,
+            y1: py,
+            x2: PAD.left + plotW,
+            y2: py,
+            class: ty === 0 ? 'bv-axis-zero' : 'bv-grid',
+          })
+        );
+        const t = svgEl('text', {
+          x: PAD.left - 10,
+          y: py + 4,
+          class: 'bv-tick',
+          'text-anchor': 'end',
+        });
+        t.textContent = String(ty);
+        axesG.appendChild(t);
+      }
+
+      // Zero y-axis if inside x domain
+      if (cfg.xMin <= 0 && cfg.xMax >= 0) {
+        const zx = sx(0, cfg);
+        axesG.appendChild(
+          svgEl('line', {
+            x1: zx,
+            y1: PAD.top,
+            x2: zx,
+            y2: PAD.top + plotH,
+            class: 'bv-axis-zero',
+          })
+        );
+      }
+
+      // Outer subtle plot border (bottom + left)
+      axesG.appendChild(
+        svgEl('line', {
+          x1: PAD.left,
+          y1: PAD.top + plotH,
+          x2: PAD.left + plotW,
+          y2: PAD.top + plotH,
+          class: 'bv-axis',
+        })
+      );
+      axesG.appendChild(
+        svgEl('line', {
+          x1: PAD.left,
+          y1: PAD.top,
+          x2: PAD.left,
+          y2: PAD.top + plotH,
+          class: 'bv-axis',
+        })
+      );
+
+      // Build smooth curve path
+      const N = 160;
+      const startX = Math.max(cfg.xMin + 0.04, cfg.domMin - 0.12);
+      const endX = Math.min(cfg.xMax - 0.02, cfg.domMax + 0.14);
+      let d = '';
+      for (let i = 0; i <= N; i++) {
+        const x = startX + (i / N) * (endX - startX);
+        const y = cfg.f(x);
+        if (y < cfg.yMin - 0.5 || y > cfg.yMax + 0.5) continue;
+        const px = sx(x, cfg);
+        const py = sy(y, cfg);
+        d += (d ? ' L ' : 'M ') + px.toFixed(2) + ' ' + py.toFixed(2);
+      }
+      curvePath.setAttribute('d', d);
+
+      // Curve label near right end
+      const lx = endX - 0.06 * (cfg.xMax - cfg.xMin);
+      const ly = cfg.f(lx);
+      labelCurve.setAttribute('x', (sx(lx, cfg) - 28).toFixed(1));
+      labelCurve.setAttribute(
+        'y',
+        clamp(sy(ly, cfg) - 10, PAD.top + 14, PAD.top + plotH - 14).toFixed(1)
+      );
+    }
+
+    function clipLineToPlot(x1, y1, x2, y2, cfg) {
+      // Parametric Liang-Barsky against [xMin, xMax] x [yMin, yMax]
+      let t0 = 0;
+      let t1 = 1;
+      const dx = x2 - x1;
+      const dy = y2 - y1;
+      const checks = [
+        [-dx, x1 - cfg.xMin],
+        [dx, cfg.xMax - x1],
+        [-dy, y1 - cfg.yMin],
+        [dy, cfg.yMax - y1],
+      ];
+      for (const [p, q] of checks) {
+        if (p === 0) {
+          if (q < 0) return null;
+        } else {
+          const r = q / p;
+          if (p < 0) {
+            if (r > t1) return null;
+            if (r > t0) t0 = r;
+          } else {
+            if (r < t0) return null;
+            if (r < t1) t1 = r;
+          }
+        }
+      }
+      return {
+        x1: x1 + t0 * dx,
+        y1: y1 + t0 * dy,
+        x2: x1 + t1 * dx,
+        y2: y1 + t1 * dy,
+      };
+    }
+
+    function render() {
+      const cfg = GENERATORS[currentKey];
+      const u = state.u;
+      const v = state.v;
+      const fu = cfg.f(u);
+      const fv = cfg.f(v);
+      const slope = cfg.df(v);
+      const linAt = (x) => fv + slope * (x - v);
+      const linU = linAt(u);
+      const div = Math.max(0, fu - linU);
+
+      // Tangent line across plot domain, clipped to visible box
+      const clipped = clipLineToPlot(
+        cfg.xMin,
+        linAt(cfg.xMin),
+        cfg.xMax,
+        linAt(cfg.xMax),
+        cfg
+      );
+      if (clipped) {
+        tangentLine.setAttribute('x1', sx(clipped.x1, cfg).toFixed(1));
+        tangentLine.setAttribute('y1', sy(clipped.y1, cfg).toFixed(1));
+        tangentLine.setAttribute('x2', sx(clipped.x2, cfg).toFixed(1));
+        tangentLine.setAttribute('y2', sy(clipped.y2, cfg).toFixed(1));
+      }
+
+      const ux = sx(u, cfg);
+      const uy = sy(fu, cfg);
+      const vx = sx(v, cfg);
+      const vy = sy(fv, cfg);
+      const linUy = clamp(sy(linU, cfg), PAD.top, PAD.top + plotH);
+      const baseAxisY = PAD.top + plotH;
+
+      // Drop guides to x-axis
+      dropV.setAttribute('x1', vx.toFixed(1));
+      dropV.setAttribute('y1', vy.toFixed(1));
+      dropV.setAttribute('x2', vx.toFixed(1));
+      dropV.setAttribute('y2', baseAxisY.toFixed(1));
+
+      dropU.setAttribute('x1', ux.toFixed(1));
+      dropU.setAttribute('y1', Math.max(uy, linUy).toFixed(1));
+      dropU.setAttribute('x2', ux.toFixed(1));
+      dropU.setAttribute('y2', baseAxisY.toFixed(1));
+
+      // Vertical divergence bar at x = u
+      gapLine.setAttribute('x1', ux.toFixed(1));
+      gapLine.setAttribute('y1', uy.toFixed(1));
+      gapLine.setAttribute('x2', ux.toFixed(1));
+      gapLine.setAttribute('y2', linUy.toFixed(1));
+
+      const showCaps = Math.abs(linUy - uy) > 10;
+      gapCapTop.style.opacity = showCaps ? '1' : '0';
+      gapCapBot.style.opacity = showCaps ? '1' : '0';
+      gapCapTop.setAttribute('x1', (ux - 5).toFixed(1));
+      gapCapTop.setAttribute('y1', uy.toFixed(1));
+      gapCapTop.setAttribute('x2', (ux + 5).toFixed(1));
+      gapCapTop.setAttribute('y2', uy.toFixed(1));
+      gapCapBot.setAttribute('x1', (ux - 5).toFixed(1));
+      gapCapBot.setAttribute('y1', linUy.toFixed(1));
+      gapCapBot.setAttribute('x2', (ux + 5).toFixed(1));
+      gapCapBot.setAttribute('y2', linUy.toFixed(1));
+
+      // Linearly extrapolated point on tangent
+      ptLin.setAttribute('cx', ux.toFixed(1));
+      ptLin.setAttribute('cy', linUy.toFixed(1));
+      ptLin.style.opacity = sy(linU, cfg) <= PAD.top + plotH + 2 ? '1' : '0';
+
+      // Draggable handles
+      handleU.setAttribute('transform', `translate(${ux.toFixed(1)}, ${uy.toFixed(1)})`);
+      handleV.setAttribute('transform', `translate(${vx.toFixed(1)}, ${vy.toFixed(1)})`);
+      handleU.setAttribute('aria-valuenow', u.toFixed(2));
+      handleV.setAttribute('aria-valuenow', v.toFixed(2));
+
+      // Gap label positioned cleanly to left or right of bar
+      const gapMidY = (uy + linUy) / 2;
+      const labelOnLeft = ux > PAD.left + plotW * 0.72;
+      labelGap.setAttribute('x', (labelOnLeft ? ux - 12 : ux + 12).toFixed(1));
+      labelGap.setAttribute('y', (gapMidY + 4).toFixed(1));
+      labelGap.setAttribute('text-anchor', labelOnLeft ? 'end' : 'start');
+      labelGap.style.opacity = Math.abs(linUy - uy) > 14 ? '1' : '0';
+
+      // Tangent label near v, slightly offset away from u
+      const tanDir = u >= v ? -1 : 1;
+      const tx = clamp(v + tanDir * 0.45, cfg.xMin + 0.35, cfg.xMax - 0.55);
+      const ty = linAt(tx);
+      const tpy = clamp(sy(ty, cfg) + 15, PAD.top + 16, PAD.top + plotH - 8);
+      labelTangent.setAttribute('x', clamp(sx(tx, cfg), PAD.left + 44, PAD.left + plotW - 44).toFixed(1));
+      labelTangent.setAttribute('y', tpy.toFixed(1));
+      labelTangent.setAttribute('text-anchor', 'middle');
+
+      // X-axis u / v tags
+      labelU.setAttribute('x', ux.toFixed(1));
+      labelU.setAttribute('y', (baseAxisY + 33).toFixed(1));
+      labelV.setAttribute('x', vx.toFixed(1));
+      labelV.setAttribute('y', (baseAxisY + 33).toFixed(1));
+
+      // Numeric readout
+      valU.textContent = u.toFixed(2);
+      valV.textContent = v.toFixed(2);
+      valDiv.textContent = div.toFixed(3);
+    }
+
+    function setFunction(key) {
+      currentKey = key;
+      const cfg = GENERATORS[key];
+      state.u = cfg.initU;
+      state.v = cfg.initV;
+      root.querySelectorAll('.bregman-tab').forEach((btn) => {
+        const active = btn.getAttribute('data-fn') === key;
+        btn.classList.toggle('is-active', active);
+        btn.setAttribute('aria-selected', String(active));
+      });
+      drawStaticChrome(cfg);
+      render();
+    }
+
+    function clientToSvgX(clientX) {
+      const rect = svg.getBoundingClientRect();
+      return ((clientX - rect.left) / rect.width) * W;
+    }
+
+    function startDrag(which, e) {
+      e.preventDefault();
+      dragging = which;
+      svg.classList.add('is-dragging');
+      if (e.pointerId != null && svg.setPointerCapture) {
+        try {
+          svg.setPointerCapture(e.pointerId);
+        } catch {
+          // ignore
+        }
+      }
+    }
+
+    handleU.addEventListener('pointerdown', (e) => startDrag('u', e));
+    handleV.addEventListener('pointerdown', (e) => startDrag('v', e));
+
+    // Clicking anywhere in the plot grabs whichever handle is closer horizontally
+    svg.addEventListener('pointerdown', (e) => {
+      if (dragging) return;
+      const cfg = GENERATORS[currentKey];
+      const x = clamp(invX(clientToSvgX(e.clientX), cfg), cfg.domMin, cfg.domMax);
+      const closer = Math.abs(x - state.u) <= Math.abs(x - state.v) ? 'u' : 'v';
+      state[closer] = x;
+      render();
+      startDrag(closer, e);
+    });
+
+    svg.addEventListener('pointermove', (e) => {
+      if (!dragging) return;
+      const cfg = GENERATORS[currentKey];
+      state[dragging] = clamp(invX(clientToSvgX(e.clientX), cfg), cfg.domMin, cfg.domMax);
+      render();
+    });
+
+    function endDrag() {
+      dragging = null;
+      svg.classList.remove('is-dragging');
+    }
+
+    svg.addEventListener('pointerup', endDrag);
+    svg.addEventListener('pointercancel', endDrag);
+
+    // Keyboard nudging for accessibility
+    function bindKey(el, which) {
+      el.addEventListener('keydown', (e) => {
+        const cfg = GENERATORS[currentKey];
+        const step = (cfg.domMax - cfg.domMin) * 0.025;
+        if (e.key === 'ArrowLeft') {
+          e.preventDefault();
+          state[which] = clamp(state[which] - step, cfg.domMin, cfg.domMax);
+          render();
+        } else if (e.key === 'ArrowRight') {
+          e.preventDefault();
+          state[which] = clamp(state[which] + step, cfg.domMin, cfg.domMax);
+          render();
+        }
+      });
+    }
+    bindKey(handleU, 'u');
+    bindKey(handleV, 'v');
+
+    root.querySelectorAll('.bregman-tab').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const key = btn.getAttribute('data-fn');
+        if (key && GENERATORS[key]) setFunction(key);
+      });
+    });
+
+    const swapBtn = root.querySelector('[data-swap]');
+    if (swapBtn) {
+      swapBtn.addEventListener('click', () => {
+        const tmp = state.u;
+        state.u = state.v;
+        state.v = tmp;
+        render();
+      });
+    }
+
+    setFunction('quad');
+  })();
+</script>
