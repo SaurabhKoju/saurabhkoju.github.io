@@ -28,8 +28,8 @@ latest_posts:
   limit: 3 # leave blank to include all the blog posts
 ---
 
-Hello! I am a Master’s student in Artificial Intelligence & Machine Learning at TU Darmstadt. I previously worked as a research assistant at [NAAMII](https://www.naamii.org.np/) under the supervision of [Dr. Binod Bhattarai](https://sites.google.com/view/bbinod/home) at the Multimodal Learning Lab. \\
-My current research interests include world models, information theory and generative modeling. Recently, I've been working on improving the cross-context adaptability of latent actions learned through world models for surgical applications. \\
+Hello! I am a Master’s student in Artificial Intelligence & Machine Learning at TU Darmstadt. I previously worked as a research assistant at [NAAMII](https://www.naamii.org.np/) under the supervision of Dr. Binod Bhattarai at the Multimodal Learning Lab. \\
+My current research interests include world models, information theory and generative modeling. Recently, I've been working on using discrete diffusion models for RNA sequence generation. \\
 I enjoy exploring the theoretical aspects of machine learning, particularly in information theory, generalization, and robustness. \
 \
 **Research Interests**: World Models, Generalization and Robustness, Information Theory, Generative Modeling
