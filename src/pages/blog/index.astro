@@ -1,0 +1,59 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+function formatDate(date: Date) {
+  return date.toLocaleDateString('en-US', {
+    month: 'long',
+    day: 'numeric',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+
+function estimateReadMinutes(body: string | undefined) {
+  const words = (body || '').trim().split(/\s+/).filter(Boolean).length;
+  return Math.max(1, Math.round(words / 180));
+}
+---
+
+<BaseLayout
+  title="Blog"
+  description="Notes and ideas on machine learning, generative modeling, and mathematics."
+  reading={true}
+>
+  <header class="page-header">
+    <h1 class="page-title">Blog</h1>
+    <p class="page-subtitle">Some notes and ideas.</p>
+  </header>
+
+  <ul class="blog-archive">
+    {
+      posts.map((post) => (
+        <li class="blog-archive-item">
+          <h2>
+            <a href={`/blog/${post.data.slug}/`}>{post.data.title}</a>
+          </h2>
+          <p class="blog-archive-desc">{post.data.description}</p>
+          <div class="blog-archive-meta">
+            <span>{formatDate(post.data.date)}</span>
+            <span>&middot;</span>
+            <span>{estimateReadMinutes(post.body)} min read</span>
+            {post.data.tags.map((tag) => (
+              <span class="blog-tag">#{tag}</span>
+            ))}
+          </div>
+        </li>
+      ))
+    }
+  </ul>
+
+  <div class="thoughts-nudge">
+    <a href="/thoughts/">thoughts</a> &mdash; more personal notes &amp;
+    reflections
+  </div>
+</BaseLayout>

@@ -1,0 +1,140 @@
+---
+import type { Publication } from '../data/publications';
+import { SELF_AUTHOR } from '../data/publications';
+
+interface Props {
+  pub: Publication;
+}
+
+const { pub } = Astro.props;
+const primaryHref = pub.links[0]?.href;
+const isLongAuthorList = pub.authors.length > 12;
+
+const isSelf = (name: string) =>
+  name.replace(/[*†‡]/g, '').trim() === SELF_AUTHOR;
+
+const selfIndex = pub.authors.findIndex(isSelf);
+const compactHead = pub.authors.slice(0, 3);
+const hiddenCount = pub.authors.length - 4;
+---
+
+<article
+  id={pub.id}
+  class:list={['pub-item', { 'pub-item--highlighted': pub.highlighted }]}
+>
+  <button
+    type="button"
+    class="pub-media-btn"
+    data-lightbox-src={pub.preview}
+    data-lightbox-alt={pub.title}
+    aria-label={`View figure for ${pub.title}`}
+  >
+    <img src={pub.preview} alt={pub.title} loading="lazy" />
+  </button>
+
+  <div class="pub-info">
+    <h3 class="pub-title">
+      {
+        primaryHref ? (
+          <a href={primaryHref} target="_blank" rel="noopener noreferrer">
+            {pub.title}
+          </a>
+        ) : (
+          pub.title
+        )
+      }
+    </h3>
+
+    <div class="pub-authors">
+      {
+        !isLongAuthorList ? (
+          pub.authors.map((author, idx) => (
+            <>
+              {idx > 0 && ', '}
+              {isSelf(author) ? <strong>{author}</strong> : author}
+            </>
+          ))
+        ) : (
+          <>
+            <span class="authors-compact">
+              {compactHead.map((author, idx) => (
+                <>
+                  {idx > 0 && ', '}
+                  {isSelf(author) ? <strong>{author}</strong> : author}
+                </>
+              ))}
+              {selfIndex >= 3 && (
+                <>
+                  , &hellip;, <strong>{pub.authors[selfIndex]}</strong>
+                </>
+              )}
+              , &hellip;{' '}
+              <button
+                type="button"
+                class="authors-toggle"
+                data-expand-authors
+                aria-expanded="false"
+              >
+                +{hiddenCount} authors
+              </button>
+            </span>
+            <span class="authors-full" hidden>
+              {pub.authors.map((author, idx) => (
+                <>
+                  {idx > 0 && ', '}
+                  {isSelf(author) ? <strong>{author}</strong> : author}
+                </>
+              ))}{' '}
+              <button
+                type="button"
+                class="authors-toggle"
+                data-collapse-authors
+              >
+                show fewer
+              </button>
+            </span>
+          </>
+        )
+      }
+    </div>
+
+    <div class="pub-venue">
+      <em>{pub.venue}</em>, {pub.year}
+    </div>
+
+    <div class="pub-links">
+      {
+        pub.links.map((link, idx) => (
+          <>
+            {idx > 0 && <span class="sep">/</span>}
+            <a href={link.href} target="_blank" rel="noopener noreferrer">
+              {link.label}
+            </a>
+          </>
+        ))
+      }
+      <span class="sep">/</span>
+      <button
+        type="button"
+        class="pub-bib-btn"
+        data-bib-toggle={`bib-${pub.id}`}
+        aria-expanded="false"
+        aria-controls={`bib-${pub.id}`}
+      >
+        bib
+      </button>
+    </div>
+
+    <p class="pub-summary">{pub.summary}</p>
+
+    <div id={`bib-${pub.id}`} class="pub-bibtex" hidden>
+      <div class="pub-bibtex-bar">
+        <span>bibtex</span>
+        <button type="button" class="pub-copy-btn" data-copy-bib>
+          Copy
+        </button>
+      </div>
+      <pre><code>{pub.bibtex}</code></pre>
+    </div>
+  </div>
+</article>

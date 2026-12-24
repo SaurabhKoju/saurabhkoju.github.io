@@ -1,0 +1,154 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import PublicationScripts from '../components/PublicationScripts.astro';
+import ListeningWidget from '../components/ListeningWidget.astro';
+import { SITE } from '../data/site';
+import { PUBLICATIONS } from '../data/publications';
+
+const posts = (await getCollection('blog', ({ data }) => !data.draft)).sort(
+  (a, b) => b.data.date.getTime() - a.data.date.getTime()
+);
+
+function formatShortDate(date: Date) {
+  return date.toLocaleDateString('en-US', {
+    month: 'short',
+    year: 'numeric',
+    timeZone: 'UTC',
+  });
+}
+---
+
+<BaseLayout isHome={true}>
+  <!-- Hero / Bio -->
+  <section class="hero" aria-label="Introduction">
+    <div class="hero-bio">
+      <h1 class="hero-name">{SITE.name}</h1>
+      <p>
+        Hello! I am a Master&rsquo;s student in Artificial Intelligence &amp;
+        Machine Learning at TU Darmstadt. I previously worked as a research
+        assistant at{' '}
+        <a href="https://www.naamii.org.np/" target="_blank" rel="noopener noreferrer">
+          NAAMII
+        </a>{' '}
+        under the supervision of Dr. Binod Bhattarai at the Multimodal Learning
+        Lab.
+      </p>
+      <p>
+        My current research interests include world models, information theory,
+        and generative modeling. Recently, I&rsquo;ve been working on using
+        discrete diffusion models for RNA sequence generation. I enjoy exploring
+        the theoretical aspects of machine learning, particularly in information
+        theory, generalization, and robustness.
+      </p>
+      <p class="hero-interests">
+        <strong>Research Interests:</strong> World Models, Generalization and
+        Robustness, Information Theory, Generative Modeling
+      </p>
+
+      <nav class="hero-links" aria-label="Profile links">
+        {
+          SITE.links.map((link, idx) => (
+            <>
+              {idx > 0 && <span class="sep">/</span>}
+              <a
+                href={link.href}
+                target={link.href.startsWith('mailto:') ? undefined : '_blank'}
+                rel={
+                  link.href.startsWith('mailto:')
+                    ? undefined
+                    : 'noopener noreferrer'
+                }
+              >
+                {link.label}
+              </a>
+            </>
+          ))
+        }
+      </nav>
+    </div>
+  </section>
+
+  <!-- Kierkegaard Epigraph -->
+  <figure
+    class:list={[
+      'epigraph',
+      { 'epigraph--placeholder': SITE.epigraph.isPlaceholder },
+    ]}
+  >
+    <blockquote>&ldquo;{SITE.epigraph.quote}&rdquo;</blockquote>
+    <figcaption>
+      &mdash; {SITE.epigraph.author}
+      {SITE.epigraph.work && <>, <em>{SITE.epigraph.work}</em></>}
+    </figcaption>
+  </figure>
+
+  <!-- Writing -->
+  <section class="section" aria-labelledby="writing-heading">
+    <div class="section-head">
+      <h2 id="writing-heading" class="section-title">Writing</h2>
+      <a href="/blog/" class="section-more">all posts &rarr;</a>
+    </div>
+    <ul class="writing-list">
+      {
+        posts.slice(0, 5).map((post) => (
+          <li class="writing-row">
+            <span class="writing-date">{formatShortDate(post.data.date)}</span>
+            <div>
+              <a href={`/blog/${post.data.slug}/`} class="writing-title">
+                {post.data.title}
+              </a>
+              {post.data.description && (
+                <span class="writing-desc">
+                  {' '}
+                  &mdash; {post.data.description}
+                </span>
+              )}
+            </div>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <!-- Publications -->
+  <section class="section" aria-labelledby="publications-heading">
+    <div class="section-head">
+      <h2 id="publications-heading" class="section-title">Publications</h2>
+      <a href="/publications/" class="section-more">all &rarr;</a>
+    </div>
+    <p class="section-note">
+      First-author papers are{' '}
+      <span class="highlight-swatch">highlighted</span>. * denotes equal
+      contribution.
+    </p>
+    <div class="pub-list">
+      {PUBLICATIONS.map((pub) => <PublicationItem pub={pub} />)}
+    </div>
+  </section>
+
+  <!-- Listening (Last.fm + ListenBrainz weekly top track) -->
+  <section class="section" aria-labelledby="listening-heading">
+    <div class="section-head">
+      <h2 id="listening-heading" class="section-title">Listening</h2>
+      <a
+        href={`https://www.last.fm/user/${SITE.lastfmUsername}`}
+        target="_blank"
+        rel="noopener noreferrer"
+        class="section-more"
+      >
+        last.fm &nearr;
+      </a>
+    </div>
+    <ListeningWidget />
+  </section>
+
+  <!-- Quiet thoughts link -->
+  <div class="thoughts-nudge">
+    <a href="/thoughts/">thoughts</a> &mdash; more personal notes &amp;
+    reflections
+  </div>
+
+  <PublicationScripts />
+</BaseLayout>

@@ -1,0 +1,210 @@
+---
+import { getCollection, render } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+export async function getStaticPaths() {
+  const posts = await getCollection('blog', ({ data }) => !data.draft);
+  return posts.map((post) => ({
+    params: { slug: post.data.slug },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const { Content, headings } = await render(post);
+
+const tocHeadings = headings.filter((h) => h.depth === 2 || h.depth === 3);
+const hasToc = tocHeadings.length >= 2;
+const words = (post.body || '').trim().split(/\s+/).filter(Boolean).length;
+const readMinutes = Math.max(1, Math.round(words / 180));
+
+const formattedDate = post.data.date.toLocaleDateString('en-US', {
+  month: 'long',
+  day: 'numeric',
+  year: 'numeric',
+  timeZone: 'UTC',
+});
+---
+
+<BaseLayout
+  title={post.data.title}
+  description={post.data.description}
+  reading={true}
+  fullWidthMain={hasToc}
+>
+  <div class:list={[{ 'post-shell': hasToc }]}>
+    {
+      hasToc && (
+        <aside class="toc-sidebar" aria-label="Table of contents">
+          <p class="toc-title">On this page</p>
+          <ul class="toc-rail">
+            {tocHeadings.map((h) => (
+              <li class={h.depth === 3 ? 'toc-depth-3' : undefined}>
+                <a href={`#${h.slug}`} data-toc-link={h.slug}>
+                  {h.text}
+                </a>
+              </li>
+            ))}
+          </ul>
+        </aside>
+      )
+    }
+
+    <article class:list={[{ 'post-article': hasToc }]}>
+      <header class="page-header">
+        <a href="/blog/" class="page-back">&larr; Blog</a>
+        <h1 class="page-title">{post.data.title}</h1>
+        {
+          post.data.description && (
+            <p class="page-subtitle">{post.data.description}</p>
+          )
+        }
+        <div class="page-meta">
+          <time datetime={post.data.date.toISOString()}>{formattedDate}</time>
+          <span>&middot;</span>
+          <span>{readMinutes} min read</span>
+          {post.data.tags.map((tag) => <span class="blog-tag">#{tag}</span>)}
+        </div>
+      </header>
+
+      {
+        hasToc && (
+          <nav class="toc-box toc-box--mobile" aria-label="Table of contents">
+            <p class="toc-title">Contents</p>
+            <ul class="toc-list">
+              {tocHeadings.map((h) => (
+                <li class={h.depth === 3 ? 'toc-depth-3' : undefined}>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ul>
+          </nav>
+        )
+      }
+
+      <div class="prose">
+        <Content />
+      </div>
+    </article>
+  </div>
+
+  <script is:inline>
+    (function () {
+      // 1. Fit wide display equations within the main prose column (no left overflow)
+      function fitDisplayMath() {
+        const prose = document.querySelector('.prose');
+        if (!prose) return;
+        const proseRect = prose.getBoundingClientRect();
+
+        prose.querySelectorAll('.katex-display').forEach((block) => {
+          const inner = block.querySelector(':scope > .katex');
+          if (!inner) return;
+
+          block.style.width = '';
+          block.style.marginLeft = '';
+          block.style.overflowX = '';
+          inner.style.fontSize = '';
+
+          const parentRect = block.parentElement
+            ? block.parentElement.getBoundingClientRect()
+            : proseRect;
+          const naturalW = inner.scrollWidth;
+
+          if (naturalW <= parentRect.width) {
+            return;
+          }
+
+          const targetW = proseRect.width;
+          const offset = Math.min(0, proseRect.left - parentRect.left);
+
+          block.style.width = `${targetW}px`;
+          block.style.marginLeft = `${offset}px`;
+
+          if (naturalW > targetW - 4) {
+            const scale = Math.max(0.68, (targetW - 4) / naturalW);
+            inner.style.fontSize = `${(scale * 1.04).toFixed(3)}em`;
+            if (inner.scrollWidth <= targetW + 1) {
+              block.style.overflowX = 'visible';
+            }
+          } else {
+            block.style.overflowX = 'visible';
+          }
+        });
+      }
+
+      // 2. Sticky left TOC scroll-spy
+      const tocLinks = Array.from(
+        document.querySelectorAll('.toc-sidebar [data-toc-link]')
+      );
+      const headingEls = tocLinks
+        .map((link) => document.getElementById(link.getAttribute('data-toc-link')))
+        .filter(Boolean);
+
+      let activeSlug = '';
+      let rafPending = false;
+
+      function updateActiveToc() {
+        rafPending = false;
+        if (headingEls.length === 0) return;
+
+        let current = headingEls[0].id;
+        const atBottom =
+          window.innerHeight + window.scrollY >=
+          document.documentElement.scrollHeight - 24;
+
+        if (atBottom) {
+          current = headingEls[headingEls.length - 1].id;
+        } else {
+          const threshold = 120;
+          for (const el of headingEls) {
+            if (el.getBoundingClientRect().top <= threshold) {
+              current = el.id;
+            } else {
+              break;
+            }
+          }
+        }
+
+        if (current === activeSlug) return;
+        activeSlug = current;
+
+        tocLinks.forEach((link) => {
+          const isMatch = link.getAttribute('data-toc-link') === current;
+          link.classList.toggle('is-active', isMatch);
+          if (isMatch) {
+            link.setAttribute('aria-current', 'location');
+          } else {
+            link.removeAttribute('aria-current');
+          }
+        });
+      }
+
+      function onScroll() {
+        if (!rafPending) {
+          rafPending = true;
+          requestAnimationFrame(updateActiveToc);
+        }
+      }
+
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(() => {
+          fitDisplayMath();
+          updateActiveToc();
+        });
+      }
+      window.addEventListener('load', () => {
+        fitDisplayMath();
+        updateActiveToc();
+      });
+      window.addEventListener('resize', () => {
+        fitDisplayMath();
+        updateActiveToc();
+      });
+      window.addEventListener('scroll', onScroll, { passive: true });
+      window.addEventListener('hashchange', updateActiveToc);
+
+      fitDisplayMath();
+      updateActiveToc();
+    })();
+  </script>
+</BaseLayout>

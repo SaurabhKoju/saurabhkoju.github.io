@@ -1,0 +1,478 @@
+---
+import { SITE } from '../data/site';
+
+const lfmUser = SITE.lastfmUsername;
+const lbUser = SITE.listenbrainzUsername;
+const profileUrl = `https://www.last.fm/user/${lfmUser}`;
+---
+
+<a
+  id="listening-card"
+  class="listening-card"
+  href={profileUrl}
+  target="_blank"
+  rel="noopener noreferrer"
+  data-lfm-user={lfmUser}
+  data-lb-user={lbUser}
+>
+  <div class="listening-art-wrap" id="listening-art-wrap">
+    <svg
+      id="listening-art-fallback"
+      width="20"
+      height="20"
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.6"
+      stroke-linecap="round"
+      stroke-linejoin="round"
+      aria-hidden="true"
+    >
+      <path d="M9 18V5l12-2v13"></path>
+      <circle cx="6" cy="18" r="3"></circle>
+      <circle cx="18" cy="16" r="3"></circle>
+    </svg>
+    <img
+      id="listening-art-img"
+      class="listening-art"
+      alt=""
+      referrerpolicy="no-referrer"
+      hidden
+    />
+  </div>
+
+  <div class="listening-body">
+    <div class="listening-status">
+      <span id="listening-dot" class="listening-dot" aria-hidden="true"></span>
+      <span id="listening-status-text">Checking Last.fm&hellip;</span>
+    </div>
+    <div id="listening-track" class="listening-track">
+      View recent listening on Last.fm
+    </div>
+    <div id="listening-sub" class="listening-sub">@{lfmUser}</div>
+  </div>
+</a>
+
+<script is:inline>
+  (function () {
+    const card = document.getElementById('listening-card');
+    if (!card) return;
+    const lfmUser = card.getAttribute('data-lfm-user');
+    const lbUser = card.getAttribute('data-lb-user');
+    if (!lfmUser) return;
+
+    const fallbackIcon = document.getElementById('listening-art-fallback');
+    const artImg = document.getElementById('listening-art-img');
+    const dot = document.getElementById('listening-dot');
+    const statusText = document.getElementById('listening-status-text');
+    const trackEl = document.getElementById('listening-track');
+    const subEl = document.getElementById('listening-sub');
+
+    const POLL_MS = 25000;
+    const MIN_REFRESH_MS = 8000;
+    const OBSESSION_TTL_MS = 10 * 60 * 1000;
+    const PLACEHOLDER_HASH = '2a96cbd8b46e442fc41c2b86b821562f';
+    const LFM_PROFILE = `https://www.last.fm/user/${encodeURIComponent(lfmUser)}`;
+
+    let currentArtKey = '';
+    let lastFetchedAt = 0;
+    let hasLoadedOnce = false;
+    let obsessionCache = { track: null, fetchedAt: 0 };
+    const artUrlCache = new Map();
+
+    function lastFmTrackUrl(artist, title) {
+      if (!artist || !title) return LFM_PROFILE;
+      const enc = (s) => encodeURIComponent(s).replace(/%20/g, '+');
+      return `https://www.last.fm/music/${enc(artist)}/_/${enc(title)}`;
+    }
+
+    function formatRelativeTime(unixSec) {
+      const diffSec = Math.max(0, Math.floor(Date.now() / 1000) - unixSec);
+      if (diffSec < 60) return 'just now';
+      const mins = Math.floor(diffSec / 60);
+      if (mins < 60) return `${mins}m ago`;
+      const hrs = Math.floor(mins / 60);
+      if (hrs < 24) return `${hrs}h ago`;
+      const days = Math.floor(hrs / 24);
+      if (days < 14) return `${days}d ago`;
+      return new Date(unixSec * 1000).toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+      });
+    }
+
+    function showFallbackArt() {
+      currentArtKey = '';
+      if (artImg) {
+        artImg.hidden = true;
+        artImg.removeAttribute('src');
+      }
+      if (fallbackIcon) fallbackIcon.hidden = false;
+    }
+
+    function loadImageUrl(url) {
+      return new Promise((resolve, reject) => {
+        if (!url || url.includes(PLACEHOLDER_HASH)) {
+          reject(new Error('Invalid art URL'));
+          return;
+        }
+        const img = new Image();
+        img.referrerPolicy = 'no-referrer';
+        img.onload = () => resolve(url);
+        img.onerror = () => reject(new Error('Image load failed'));
+        img.src = url;
+      });
+    }
+
+    async function fetchItunesArt(artist, title) {
+      try {
+        const term = encodeURIComponent(`${artist} ${title}`.trim());
+        const res = await fetch(
+          `https://itunes.apple.com/search?term=${term}&media=music&entity=song&limit=1`
+        );
+        if (!res.ok) return '';
+        const data = await res.json();
+        const item = data && data.results && data.results[0];
+        const raw = item && (item.artworkUrl100 || item.artworkUrl60);
+        return raw ? raw.replace(/\/\d+x\d+bb\./, '/300x300bb.') : '';
+      } catch {
+        return '';
+      }
+    }
+
+    async function resolveArtwork({
+      directUrl,
+      caaReleaseMbid,
+      caaId,
+      releaseMbid,
+      artist,
+      title,
+    }) {
+      const cacheKey = `${directUrl || caaReleaseMbid || releaseMbid || ''}|${artist}|${title}`;
+      if (artUrlCache.has(cacheKey)) {
+        return artUrlCache.get(cacheKey);
+      }
+
+      const candidates = [];
+      if (directUrl && !directUrl.includes(PLACEHOLDER_HASH)) {
+        candidates.push(directUrl);
+        if (directUrl.includes('lastfm-img.freetls.fastly.net')) {
+          candidates.push(
+            directUrl.replace(
+              'lastfm-img.freetls.fastly.net',
+              'lastfm.freetls.fastly.net'
+            )
+          );
+        }
+      }
+      if (caaReleaseMbid && caaId) {
+        candidates.push(
+          `https://archive.org/download/mbid-${caaReleaseMbid}/mbid-${caaReleaseMbid}-${caaId}_thumb250.jpg`
+        );
+      }
+      if (caaReleaseMbid) {
+        candidates.push(
+          `https://coverartarchive.org/release/${caaReleaseMbid}/front-250`
+        );
+      }
+      if (releaseMbid && releaseMbid !== caaReleaseMbid) {
+        candidates.push(
+          `https://coverartarchive.org/release/${releaseMbid}/front-250`
+        );
+      }
+
+      for (const url of candidates) {
+        try {
+          const okUrl = await loadImageUrl(url);
+          artUrlCache.set(cacheKey, okUrl);
+          return okUrl;
+        } catch {
+          // Try next candidate
+        }
+      }
+
+      if (artist || title) {
+        const itunesUrl = await fetchItunesArt(artist, title);
+        if (itunesUrl) {
+          try {
+            const okUrl = await loadImageUrl(itunesUrl);
+            artUrlCache.set(cacheKey, okUrl);
+            return okUrl;
+          } catch {
+            // Fall through to icon
+          }
+        }
+      }
+
+      artUrlCache.set(cacheKey, '');
+      return '';
+    }
+
+    async function renderTrack(info) {
+      hasLoadedOnce = true;
+
+      card.setAttribute(
+        'href',
+        info.url || lastFmTrackUrl(info.artist, info.title)
+      );
+
+      dot.classList.remove('listening-dot--live', 'listening-dot--obsession');
+      if (info.mode === 'live') {
+        dot.classList.add('listening-dot--live');
+      } else if (info.mode === 'obsession') {
+        dot.classList.add('listening-dot--obsession');
+      }
+
+      statusText.textContent = info.label;
+      trackEl.textContent = info.title;
+
+      subEl.textContent = '';
+      if (info.artist) {
+        const artistSpan = document.createElement('span');
+        artistSpan.textContent = info.artist;
+        subEl.appendChild(artistSpan);
+      }
+      if (info.album) {
+        if (info.artist) subEl.appendChild(document.createTextNode(' · '));
+        const albumSpan = document.createElement('span');
+        albumSpan.className = 'listening-album';
+        albumSpan.textContent = info.album;
+        subEl.appendChild(albumSpan);
+      }
+
+      const artKey = `${info.title}|${info.artist}|${info.album || ''}`;
+      if (artKey === currentArtKey && artImg && !artImg.hidden) {
+        return;
+      }
+
+      const artUrl = await resolveArtwork(info);
+      if (artUrl && artImg) {
+        currentArtKey = artKey;
+        artImg.alt = info.album ? `${info.album} cover` : `${info.title} cover`;
+        artImg.src = artUrl;
+        artImg.hidden = false;
+        if (fallbackIcon) fallbackIcon.hidden = true;
+      } else {
+        showFallbackArt();
+      }
+    }
+
+    async function fetchLastFmLatest() {
+      try {
+        const res = await fetch(
+          `https://lastfm-last-played.biancarosa.com.br/${encodeURIComponent(lfmUser)}/latest-song?_=${Date.now()}`,
+          { cache: 'no-store' }
+        );
+        if (!res.ok) return null;
+        const data = await res.json();
+        const track = data && data.track;
+        if (!track || !track.name) return null;
+
+        const images = Array.isArray(track.image) ? track.image : [];
+        const picked =
+          images.find((i) => i.size === 'large' && i['#text']) ||
+          images.find((i) => i.size === 'extralarge' && i['#text']) ||
+          images.find((i) => i.size === 'medium' && i['#text']) ||
+          images.find((i) => i['#text']);
+
+        const isPlaying =
+          track['@attr'] && track['@attr'].nowplaying === 'true';
+
+        return {
+          isPlaying,
+          uts: track.date && track.date.uts ? Number(track.date.uts) : 0,
+          title: track.name,
+          artist: (track.artist && track.artist['#text']) || '',
+          album: (track.album && track.album['#text']) || '',
+          directUrl: picked ? picked['#text'] : '',
+          url: track.url || lastFmTrackUrl(
+            (track.artist && track.artist['#text']) || '',
+            track.name
+          ),
+        };
+      } catch {
+        return null;
+      }
+    }
+
+    function extractLbTrack(listen) {
+      const meta = listen && listen.track_metadata;
+      if (!meta || !meta.track_name) return null;
+      const add = meta.additional_info || {};
+      const map = meta.mbid_mapping || {};
+      const artist = meta.artist_name || '';
+      const title = meta.track_name;
+      return {
+        title,
+        artist,
+        album: meta.release_name || '',
+        caaReleaseMbid: map.caa_release_mbid || '',
+        caaId: map.caa_id || '',
+        releaseMbid:
+          map.release_mbid || add.release_mbid || add.lastfm_release_mbid || '',
+        url: lastFmTrackUrl(artist, title),
+      };
+    }
+
+    async function fetchLbWeeklyTopTrack() {
+      if (!lbUser) return null;
+
+      const now = Date.now();
+      if (obsessionCache.track && now - obsessionCache.fetchedAt < OBSESSION_TTL_MS) {
+        return obsessionCache.track;
+      }
+
+      // 1. Precomputed weekly stats from ListenBrainz
+      for (const range of ['this_week', 'week']) {
+        try {
+          const res = await fetch(
+            `https://api.listenbrainz.org/1/stats/user/${encodeURIComponent(lbUser)}/recordings?range=${range}&count=1`,
+            { cache: 'no-store' }
+          );
+          if (res.status === 200) {
+            const data = await res.json();
+            const rec =
+              data &&
+              data.payload &&
+              Array.isArray(data.payload.recordings) &&
+              data.payload.recordings[0];
+            if (rec && rec.track_name) {
+              const artist = rec.artist_name || '';
+              const title = rec.track_name;
+              const found = {
+                title,
+                artist,
+                album: rec.release_name || '',
+                caaReleaseMbid: rec.caa_release_mbid || '',
+                caaId: rec.caa_id || '',
+                releaseMbid: rec.release_mbid || '',
+                url: lastFmTrackUrl(artist, title),
+              };
+              obsessionCache = { track: found, fetchedAt: now };
+              return found;
+            }
+          }
+        } catch {
+          // Try next range
+        }
+      }
+
+      // 2. Fallback: tally the last 7 days of ListenBrainz listens directly
+      const sevenDaysAgo = Math.floor(now / 1000) - 7 * 86400;
+      try {
+        const res = await fetch(
+          `https://api.listenbrainz.org/1/user/${encodeURIComponent(lbUser)}/listens?min_ts=${sevenDaysAgo}&count=100`,
+          { cache: 'no-store' }
+        );
+        if (res.ok) {
+          const data = await res.json();
+          const listens = (data && data.payload && data.payload.listens) || [];
+          if (listens.length > 0) {
+            const counts = new Map();
+            for (const item of listens) {
+              const parsed = extractLbTrack(item);
+              if (!parsed) continue;
+              const key = `${parsed.artist.toLowerCase()}::${parsed.title.toLowerCase()}`;
+              const ts = Number(item.listened_at || 0);
+              const prev = counts.get(key);
+              if (!prev) {
+                counts.set(key, { count: 1, latestTs: ts, track: parsed });
+              } else {
+                prev.count += 1;
+                if (ts > prev.latestTs) prev.latestTs = ts;
+                if (!prev.track.caaReleaseMbid && parsed.caaReleaseMbid) {
+                  prev.track = parsed;
+                }
+              }
+            }
+
+            let best = null;
+            for (const entry of counts.values()) {
+              if (
+                !best ||
+                entry.count > best.count ||
+                (entry.count === best.count && entry.latestTs > best.latestTs)
+              ) {
+                best = entry;
+              }
+            }
+
+            if (best && best.track) {
+              obsessionCache = { track: best.track, fetchedAt: now };
+              return best.track;
+            }
+          }
+        }
+      } catch {
+        // Ignore network errors
+      }
+
+      return null;
+    }
+
+    async function refresh(force) {
+      const now = Date.now();
+      if (!force && now - lastFetchedAt < MIN_REFRESH_MS) return;
+      lastFetchedAt = now;
+
+      // 1. Check Last.fm first for live "Now playing"
+      const lfm = await fetchLastFmLatest();
+      if (lfm && lfm.isPlaying) {
+        await renderTrack({
+          ...lfm,
+          label: 'Now playing',
+          mode: 'live',
+        });
+        return;
+      }
+
+      // 2. Not playing: get weekly top track ("Current obsession") from ListenBrainz
+      const obsession = await fetchLbWeeklyTopTrack();
+      if (obsession) {
+        await renderTrack({
+          ...obsession,
+          label: 'Current obsession',
+          mode: 'obsession',
+        });
+        return;
+      }
+
+      // 3. Fallback to Last.fm last played while ListenBrainz finishes importing
+      if (lfm) {
+        await renderTrack({
+          ...lfm,
+          label: lfm.uts
+            ? `Last played · ${formatRelativeTime(lfm.uts)}`
+            : 'Recently played',
+          mode: 'idle',
+        });
+        return;
+      }
+
+      if (!hasLoadedOnce) {
+        statusText.textContent = 'Last.fm';
+        trackEl.textContent = 'Recent listening';
+        subEl.textContent = `last.fm/user/${lfmUser}`;
+        showFallbackArt();
+      }
+    }
+
+    refresh(true);
+
+    setInterval(() => {
+      if (document.visibilityState === 'visible') {
+        refresh(true);
+      }
+    }, POLL_MS);
+
+    document.addEventListener('visibilitychange', () => {
+      if (document.visibilityState === 'visible') {
+        refresh(false);
+      }
+    });
+
+    window.addEventListener('focus', () => {
+      refresh(false);
+    });
+  })();
+</script>

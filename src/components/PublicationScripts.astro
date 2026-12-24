@@ -1,0 +1,102 @@
+<dialog id="figure-lightbox" class="figure-lightbox" aria-label="Figure preview">
+  <img id="figure-lightbox-img" src="" alt="" />
+  <div class="lightbox-caption">
+    <span id="figure-lightbox-caption"></span>
+    <button type="button" id="figure-lightbox-close" class="lightbox-close">
+      Close
+    </button>
+  </div>
+</dialog>
+
+<script is:inline>
+  (function () {
+    // BibTeX drawer toggles
+    document.querySelectorAll('[data-bib-toggle]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const targetId = btn.getAttribute('data-bib-toggle');
+        const box = targetId && document.getElementById(targetId);
+        if (!box) return;
+        const willOpen = box.hasAttribute('hidden');
+        if (willOpen) {
+          box.removeAttribute('hidden');
+        } else {
+          box.setAttribute('hidden', '');
+        }
+        btn.setAttribute('aria-expanded', String(willOpen));
+      });
+    });
+
+    // Copy BibTeX buttons
+    document.querySelectorAll('[data-copy-bib]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const container = btn.closest('.pub-bibtex');
+        const code = container && container.querySelector('code');
+        if (!code) return;
+        try {
+          await navigator.clipboard.writeText(code.textContent || '');
+          const orig = btn.textContent;
+          btn.textContent = 'Copied';
+          setTimeout(() => {
+            btn.textContent = orig;
+          }, 1500);
+        } catch {
+          // Fallback no-op if clipboard unavailable
+        }
+      });
+    });
+
+    // Expand / collapse long author lists
+    document.querySelectorAll('[data-expand-authors]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const parent = btn.closest('.pub-authors');
+        if (!parent) return;
+        const compact = parent.querySelector('.authors-compact');
+        const full = parent.querySelector('.authors-full');
+        if (compact && full) {
+          compact.setAttribute('hidden', '');
+          full.removeAttribute('hidden');
+        }
+      });
+    });
+
+    document.querySelectorAll('[data-collapse-authors]').forEach((btn) => {
+      btn.addEventListener('click', () => {
+        const parent = btn.closest('.pub-authors');
+        if (!parent) return;
+        const compact = parent.querySelector('.authors-compact');
+        const full = parent.querySelector('.authors-full');
+        if (compact && full) {
+          full.setAttribute('hidden', '');
+          compact.removeAttribute('hidden');
+        }
+      });
+    });
+
+    // Figure zoom lightbox
+    const dialog = document.getElementById('figure-lightbox');
+    const dialogImg = document.getElementById('figure-lightbox-img');
+    const dialogCap = document.getElementById('figure-lightbox-caption');
+    const dialogClose = document.getElementById('figure-lightbox-close');
+
+    if (dialog && dialogImg && dialogCap) {
+      document.querySelectorAll('[data-lightbox-src]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const src = btn.getAttribute('data-lightbox-src') || '';
+          const alt = btn.getAttribute('data-lightbox-alt') || '';
+          dialogImg.setAttribute('src', src);
+          dialogImg.setAttribute('alt', alt);
+          dialogCap.textContent = alt;
+          dialog.showModal();
+        });
+      });
+
+      if (dialogClose) {
+        dialogClose.addEventListener('click', () => dialog.close());
+      }
+
+      dialog.addEventListener('click', (e) => {
+        if (e.target === dialog) dialog.close();
+      });
+    }
+  })();
+</script>

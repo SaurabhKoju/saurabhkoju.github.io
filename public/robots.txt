@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /thoughts/
+
+Sitemap: https://saurabhkoju.com.np/sitemap.xml

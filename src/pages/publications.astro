@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import PublicationItem from '../components/PublicationItem.astro';
+import PublicationScripts from '../components/PublicationScripts.astro';
+import { PUBLICATIONS } from '../data/publications';
+
+const years = Array.from(new Set(PUBLICATIONS.map((p) => p.year))).sort(
+  (a, b) => b - a
+);
+---
+
+<BaseLayout
+  title="Publications"
+  description="Research publications by Saurabh Koju."
+>
+  <header class="page-header">
+    <a href="/" class="page-back">&larr; Home</a>
+    <h1 class="page-title">Publications</h1>
+    <p class="page-subtitle">
+      First-author papers are{' '}
+      <span class="highlight-swatch">highlighted</span>. * denotes equal
+      contribution.
+    </p>
+  </header>
+
+  {
+    years.map((year) => {
+      const yearPubs = PUBLICATIONS.filter((p) => p.year === year);
+      return (
+        <section aria-labelledby={`year-${year}`}>
+          <h2 id={`year-${year}`} class="year-heading">
+            {year}
+          </h2>
+          <div class="pub-list">
+            {yearPubs.map((pub) => (
+              <PublicationItem pub={pub} />
+            ))}
+          </div>
+        </section>
+      );
+    })
+  }
+
+  <PublicationScripts />
+</BaseLayout>
