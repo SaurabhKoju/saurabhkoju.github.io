@@ -649,10 +649,6 @@ main {
   animation: pulse-dot 2.2s ease-out infinite;
 }
 
-.listening-dot--obsession {
-  background-color: var(--accent-hover);
-}
-
 @keyframes pulse-dot {
   0% {
     box-shadow: 0 0 0 0 rgba(52, 135, 80, 0.45);
@@ -907,12 +903,37 @@ main {
 }
 
 .prose blockquote {
-  margin: 1.4em 0;
-  padding: 4px 0 4px 18px;
+  margin: 1.6em 0;
+  padding: 12px 18px;
   border-left: 2px solid var(--border-strong);
+  background: linear-gradient(90deg, rgba(244, 240, 232, 0.55), transparent 85%);
+  border-radius: 0 var(--radius-sm) var(--radius-sm) 0;
   font-family: var(--font-serif);
   font-style: italic;
   color: var(--text-secondary);
+}
+
+.prose blockquote p:last-child {
+  margin-bottom: 0;
+}
+
+.prose blockquote em {
+  font-style: normal;
+}
+
+.prose blockquote p:last-child:not(:first-child) {
+  font-style: normal;
+  font-family: var(--font-sans);
+  font-size: 0.84rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  margin-top: 8px;
+}
+
+.prose blockquote p:last-child:not(:first-child) em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: 0.94rem;
 }
 
 .prose code {

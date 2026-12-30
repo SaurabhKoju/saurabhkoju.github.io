@@ -11,7 +11,7 @@ npm run dev
 
 ## Structure
 
-- `src/data/site.ts` — site metadata, navigation, links, ListenBrainz/Last.fm username, and homepage epigraph
+- `src/data/site.ts` — site metadata, navigation, links, Last.fm username, and homepage epigraph
 - `src/data/publications.ts` — publications list, summaries, links, and BibTeX entries
 - `src/content/blog/` — technical blog posts (Markdown + build-time KaTeX math)
 - `src/content/thoughts/` — unlisted personal notes & reflections (`/thoughts/`, excluded from sitemap)

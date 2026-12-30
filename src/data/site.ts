@@ -12,7 +12,6 @@ export const SITE = {
   url: 'https://saurabhkoju.com.np',
   email: 'kojusaurabh@gmail.com',
   googleAnalyticsId: 'G-90SW1342MF',
-  listenbrainzUsername: 'mithochiya',
   lastfmUsername: 'mithochiya',
 
   epigraph: {
@@ -36,6 +35,6 @@ export const SITE = {
       href: 'https://scholar.google.com/citations?user=zl1ICLIAAAAJ',
     },
     { label: 'GitHub', href: 'https://github.com/SaurabhKoju' },
-    { label: 'CV', href: '/assets/pdf/CV.pdf' },
+    // { label: 'CV', href: '/assets/pdf/CV.pdf' }, // Uncomment when ready to show CV again
   ],
 };
