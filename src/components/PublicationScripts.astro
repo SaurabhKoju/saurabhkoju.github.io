@@ -10,41 +10,6 @@
 
 <script is:inline>
   (function () {
-    // BibTeX drawer toggles
-    document.querySelectorAll('[data-bib-toggle]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const targetId = btn.getAttribute('data-bib-toggle');
-        const box = targetId && document.getElementById(targetId);
-        if (!box) return;
-        const willOpen = box.hasAttribute('hidden');
-        if (willOpen) {
-          box.removeAttribute('hidden');
-        } else {
-          box.setAttribute('hidden', '');
-        }
-        btn.setAttribute('aria-expanded', String(willOpen));
-      });
-    });
-
-    // Copy BibTeX buttons
-    document.querySelectorAll('[data-copy-bib]').forEach((btn) => {
-      btn.addEventListener('click', async () => {
-        const container = btn.closest('.pub-bibtex');
-        const code = container && container.querySelector('code');
-        if (!code) return;
-        try {
-          await navigator.clipboard.writeText(code.textContent || '');
-          const orig = btn.textContent;
-          btn.textContent = 'Copied';
-          setTimeout(() => {
-            btn.textContent = orig;
-          }, 1500);
-        } catch {
-          // Fallback no-op if clipboard unavailable
-        }
-      });
-    });
-
     // Expand / collapse long author lists
     document.querySelectorAll('[data-expand-authors]').forEach((btn) => {
       btn.addEventListener('click', () => {

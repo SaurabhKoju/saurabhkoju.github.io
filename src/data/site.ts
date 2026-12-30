@@ -35,6 +35,7 @@ export const SITE = {
       href: 'https://scholar.google.com/citations?user=zl1ICLIAAAAJ',
     },
     { label: 'GitHub', href: 'https://github.com/SaurabhKoju' },
+    { label: 'Twitter', href: 'https://x.com/sandhero42' },
     // { label: 'CV', href: '/assets/pdf/CV.pdf' }, // Uncomment when ready to show CV again
   ],
 };

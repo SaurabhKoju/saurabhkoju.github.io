@@ -155,7 +155,10 @@ const profileUrl = `https://www.last.fm/user/${lfmUser}`;
           const title = track.name;
           const artist = (track.artist && track.artist['#text']) || '';
           const album = (track.album && track.album['#text']) || '';
-          const url = track.url || LFM_PROFILE;
+          const query = [title, artist].filter(Boolean).join(' ');
+          const url = query
+            ? `https://open.spotify.com/search/${encodeURIComponent(query)}`
+            : track.url || LFM_PROFILE;
           const isPlaying =
             track['@attr'] && track['@attr'].nowplaying === 'true';
 
